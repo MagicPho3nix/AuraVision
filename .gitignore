@@ -1,0 +1,111 @@
+# ==============================================================================
+# AuraVision - .gitignore
+# Spec-Kit & AI Agent isolation + React Native / Expo / EAS Build compatibility
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. AI AGENTS, ASSISTANTS & SPEC-KIT (SDD TOOLING)
+# ------------------------------------------------------------------------------
+# Wykluczamy narzędzia agentowe
+.agents/
+.specify/
+specs/
+AGENTS.md
+GEMINI.md
+
+# ------------------------------------------------------------------------------
+# 2. DEPENDENCIES & PACKAGE MANAGERS
+# ------------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store/
+
+# ------------------------------------------------------------------------------
+# 3. EXPO & EAS BUILD
+# ------------------------------------------------------------------------------
+# Pamięć podręczna i artefakty Expo
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# Expo Application Services (EAS)
+# Ignorujemy jedynie lokalne artefakty EAS
+.eas/
+
+# ------------------------------------------------------------------------------
+# 4. REACT NATIVE & METRO BUNDLER
+# ------------------------------------------------------------------------------
+.metro-health-check*
+*.bundle
+*.jsbundle
+
+# ------------------------------------------------------------------------------
+# 5. ANDROID (Native / Expo Prebuild)
+# ------------------------------------------------------------------------------
+android/app/build/
+android/build/
+android/.gradle/
+android/app/debug/
+android/app/release/
+android/captures/
+*.apk
+*.aab
+*.dex
+local.properties
+
+# ------------------------------------------------------------------------------
+# 6. iOS (Native / Expo Prebuild)
+# ------------------------------------------------------------------------------
+ios/build/
+ios/Pods/
+ios/DerivedData/
+ios/*.xcworkspace/xcuserdata/
+ios/*.xcodeproj/xcuserdata/
+ios/*.xcodeproj/project.xcworkspace/xcuserdata/
+*.ipa
+*.dSYM/
+
+# ------------------------------------------------------------------------------
+# 7. SENSITIVE CREDENTIALS & ENVIRONMENT
+# ------------------------------------------------------------------------------
+# Zmienne środowiskowe (na EAS przekazywane przez EAS Secrets / Dashboard)
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Klucze podpisywania i certyfikaty (generowane/zarządzane przez EAS Credentials)
+*.keystore
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# ------------------------------------------------------------------------------
+# 8. EDITORS & OPERATING SYSTEM
+# ------------------------------------------------------------------------------
+# System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.log
+
+# IDE & Editor caches
+.idea/
+*.sublime-project
+*.sublime-workspace
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
