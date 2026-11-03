@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "AuraVision",
+    "slug": "auravision",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "scheme": "auravision",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.auravision.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "AuraVision potrzebuje dostępu do kamery, aby analizować otoczenie i czytać audiodeskrypcję dla osób niewidomych.",
+        "NSMicrophoneUsageDescription": "AuraVision wymaga dostępu do dźwięku dla sygnałów multisensorycznych."
+      }
+    },
+    "android": {
+      "package": "com.auravision.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "AuraVision potrzebuje dostępu do kamery, aby analizować otoczenie i czytać audiodeskrypcję dla osób niewidomych."
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
