@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModeSelector } from '@/features/settings';
 import { FullScreenTouchZone } from '@/shared/components';
 import { CameraSurface, useCameraSnapshot } from '@/features/vision-capture';
+import { useHapticPulse } from '@/features/sensory-feedback';
 
 export default function HomeScreen() {
   const {
@@ -15,24 +16,52 @@ export default function HomeScreen() {
     onCameraReady,
     onMountError,
   } = useCameraSnapshot();
+
+  const {
+    triggerCapture,
+    triggerSuccess,
+    triggerWarning,
+    triggerError,
+    startAudioPulse,
+    stopAudioPulse,
+  } = useHapticPulse();
+
   const [feedbackText, setFeedbackText] = useState<string>('Dotknij ekranu, aby zbadać otoczenie');
 
   const handlePress = async () => {
     if (isCapturing) return;
 
+    // T=0 ms: Natychmiastowe potwierdzenie haptyczne dotknięcia ekranu (Medium Impact)
+    await triggerCapture();
+
     if (!permission?.granted) {
       const result = await requestPermission();
       if (!result.granted) {
+        await triggerError();
         setFeedbackText('Wymagany dostęp do aparatu');
         return;
       }
     }
 
     setFeedbackText('Przechwytywanie kadru do pamięci...');
+    // T+50 ms: Uruchomienie powtarzalnego, dyskretnego impulsu audio (co 600 ms)
+    await startAudioPulse();
+
     const result = await captureFrame();
+
+    // Natychmiastowe zatrzymanie pulsu audio po zakończeniu operacji
+    await stopAudioPulse();
 
     if (!result.success) {
       console.error('[Capture Error]', result.error.code, result.error.message);
+
+      // Sprzężenie haptyczne w zależności od rodzaju błędu
+      if (result.error.code === 'LOW_LIGHT') {
+        await triggerWarning();
+      } else {
+        await triggerError();
+      }
+
       // Dla bramek biznesowych (np. zbyt ciemny obraz) wyświetlamy czysty polski komunikat WCAG AAA
       // Szczegół techniczny w nawiasie zachowujemy tylko dla nieoczekiwanych błędów technicznych
       const isExpectedGate =
@@ -48,6 +77,9 @@ export default function HomeScreen() {
       }, 4000);
       return;
     }
+
+    // Sukces: Wibracja potwierdzająca odebranie/przetworzenie klatki
+    await triggerSuccess();
 
     const { durationMs, sizeBytes, width, height, averageLuminance } = result.frame;
     setFeedbackText(
