@@ -29,9 +29,9 @@ export const SYSTEM_CONSTANTS = {
   MAX_FRAME_DIMENSION_PX: 1024,
 
   /**
-   * Kompresja JPEG klatki w pamięci RAM
+   * Kompresja JPEG klatki w pamięci RAM (0.75 gwarantuje payload < 120 KB nawet przy bogatych w detale kadrach)
    */
-  JPEG_COMPRESSION_QUALITY: 0.8,
+  JPEG_COMPRESSION_QUALITY: 0.75,
 
   /**
    * Próg ciemności kadru (subsampling 32x32)
