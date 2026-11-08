@@ -24,6 +24,20 @@ pnpm-debug.log*
 lerna-debug.log*
 .pnpm-store/
 
+# Python / FastAPI Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
 # ------------------------------------------------------------------------------
 # 3. EXPO & EAS BUILD
 # ------------------------------------------------------------------------------
