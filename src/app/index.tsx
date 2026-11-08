@@ -5,6 +5,7 @@ import { ModeSelector } from '@/features/settings';
 import { FullScreenTouchZone } from '@/shared/components';
 import { CameraSurface, useCameraSnapshot } from '@/features/vision-capture';
 import { useHapticPulse } from '@/features/sensory-feedback';
+import { useSpeechQueue, TTS_MESSAGES } from '@/features/audio-narration';
 
 export default function HomeScreen() {
   const {
@@ -26,9 +27,18 @@ export default function HomeScreen() {
     stopAudioPulse,
   } = useHapticPulse();
 
+  const { speak, stop: stopSpeech, repeatLast, isSpeaking } = useSpeechQueue();
+
   const [feedbackText, setFeedbackText] = useState<string>('Dotknij ekranu, aby zbadać otoczenie');
 
   const handlePress = async () => {
+    // REQ-FEAT-003: Natychmiastowe przerywanie trwającej mowy po dotknięciu ekranu
+    if (isSpeaking) {
+      await stopSpeech();
+      await triggerCapture();
+      return;
+    }
+
     if (isCapturing) return;
 
     // T=0 ms: Natychmiastowe potwierdzenie haptyczne dotknięcia ekranu (Medium Impact)
@@ -39,6 +49,7 @@ export default function HomeScreen() {
       if (!result.granted) {
         await triggerError();
         setFeedbackText('Wymagany dostęp do aparatu');
+        await speak(TTS_MESSAGES.PERMISSION_DENIED);
         return;
       }
     }
@@ -55,11 +66,13 @@ export default function HomeScreen() {
     if (!result.success) {
       console.error('[Capture Error]', result.error.code, result.error.message);
 
-      // Sprzężenie haptyczne w zależności od rodzaju błędu
+      // Sprzężenie haptyczne i głosowe TTS w zależności od rodzaju błędu
       if (result.error.code === 'LOW_LIGHT') {
         await triggerWarning();
+        await speak(TTS_MESSAGES.LOW_LIGHT);
       } else {
         await triggerError();
+        await speak(result.error.userFeedbackPl);
       }
 
       // Dla bramek biznesowych (np. zbyt ciemny obraz) wyświetlamy czysty polski komunikat WCAG AAA
@@ -74,7 +87,7 @@ export default function HomeScreen() {
       // Powrót do gotowości po wyświetleniu błędu
       setTimeout(() => {
         setFeedbackText('Dotknij ekranu, aby spróbować ponownie');
-      }, 4000);
+      }, 5000);
       return;
     }
 
@@ -82,14 +95,25 @@ export default function HomeScreen() {
     await triggerSuccess();
 
     const { durationMs, sizeBytes, width, height, averageLuminance } = result.frame;
+    const spokenSuccess = 'Kadr zarejestrowany w pamięci. Obraz jest gotowy do analizy.';
+    await speak(spokenSuccess);
+
     setFeedbackText(
       `Kadr w RAM: ${width}x${height} (${Math.round(sizeBytes / 1024)} KB, ${durationMs} ms, jasność: ${Math.round(averageLuminance * 100)}%)`
     );
 
-    // Reset po krótkiej chwili (w kolejnych zadaniach nastąpi tu przejście do transmisji i TTS)
+    // Reset po krótkiej chwili (w kolejnych zadaniach nastąpi tu przejście do transmisji i pełnej narracji)
     setTimeout(() => {
       setFeedbackText('Dotknij ekranu, aby zbadać otoczenie');
-    }, 3500);
+    }, 4500);
+  };
+
+  /**
+   * Długie przytrzymanie: powtarza ostatnią audiodeskrypcję z pamięci RAM (Zero-Disk Footprint)
+   */
+  const handleLongPress = async () => {
+    await triggerCapture();
+    await repeatLast();
   };
 
   return (
@@ -108,10 +132,11 @@ export default function HomeScreen() {
 
         <FullScreenTouchZone
           label="Wykonaj audiodeskrypcję otoczenia"
-          hint="Dotknij ekranu, aby wykonać analizę otoczenia i usłyszeć opis przeszkód."
+          hint="Dotknij ekranu, aby wykonać analizę lub wyciszyć mowę. Przytrzymaj dłużej, aby powtórzyć opis."
           promptText={feedbackText}
           isProcessing={isCapturing}
           onPress={handlePress}
+          onLongPress={handleLongPress}
         />
       </View>
     </SafeAreaView>
