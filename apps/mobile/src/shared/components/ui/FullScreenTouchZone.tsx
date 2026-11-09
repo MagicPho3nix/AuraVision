@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, Text, PressableProps } from 'react-native';
+import { Text, PressableProps } from 'react-native';
+import { AccessiblePressable } from './AccessiblePressable';
 
-interface FullScreenTouchZoneProps extends Omit<PressableProps, 'children'> {
+export interface FullScreenTouchZoneProps extends Omit<PressableProps, 'children'> {
   label: string;
   hint?: string;
   promptText: string;
@@ -9,8 +10,7 @@ interface FullScreenTouchZoneProps extends Omit<PressableProps, 'children'> {
 }
 
 /**
- * Pełnoekranowa strefa dotykowa (Single-Surface Hitbox) dla osób niewidomych i słabowidzących
- * Spełnia rygor WCAG 2.2 AAA (min. 48x48 dp, kontrast > 12:1) oraz zasadę idempotentności i ochrony przed wieloklikiem.
+ * Pełnoekranowa strefa dotykowa (Single-Surface Hitbox) WCAG 2.2 AAA
  */
 export const FullScreenTouchZone: React.FC<FullScreenTouchZoneProps> = ({
   label,
@@ -23,15 +23,13 @@ export const FullScreenTouchZone: React.FC<FullScreenTouchZoneProps> = ({
   ...rest
 }) => {
   return (
-    <Pressable
-      accessible={true}
-      accessibilityRole="button"
+    <AccessiblePressable
       accessibilityLabel={label}
       accessibilityHint={hint}
       disabled={disabled || isProcessing}
       onPress={onPress}
       onLongPress={onLongPress}
-      className={`flex-1 min-h-touch min-w-touch justify-center items-center p-6 ${
+      className={`flex-1 justify-center items-center p-6 ${
         isProcessing ? 'opacity-90' : 'active:bg-a11y-zinc/40'
       }`}
       {...rest}
@@ -39,6 +37,6 @@ export const FullScreenTouchZone: React.FC<FullScreenTouchZoneProps> = ({
       <Text className="text-a11y-yellow text-center text-2xl font-bold leading-relaxed px-4">
         {promptText}
       </Text>
-    </Pressable>
+    </AccessiblePressable>
   );
 };

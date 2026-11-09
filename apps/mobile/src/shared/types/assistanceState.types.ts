@@ -52,3 +52,35 @@ export const STATE_PROMPT_TEXTS: Record<AssistanceState, Record<OperationalMode,
     text_detail: 'Dotknij ekranu, aby spróbować ponownie',
   },
 };
+
+export function getNextOperationalMode(current: OperationalMode): OperationalMode {
+  return current === 'spatial_safety' ? 'text_detail' : 'spatial_safety';
+}
+
+export function getTouchZoneHint(isSpeaking: boolean, isProcessing: boolean): string {
+  if (isSpeaking) {
+    return 'Dotknij w dowolnym miejscu, aby natychmiast wyciszyć mowę.';
+  }
+  if (isProcessing) {
+    return 'Trwa analiza otoczenia. Proszę czekać.';
+  }
+  return 'Dotknij w dowolnym miejscu, aby wykonać analizę. Przytrzymaj dłużej, aby powtórzyć opis.';
+}
+
+export function getSpokenSuccessText(mode: OperationalMode): string {
+  return mode === 'spatial_safety'
+    ? 'Kadr zarejestrowany w pamięci. Obraz jest gotowy do analizy przestrzennej.'
+    : 'Kadr zarejestrowany w pamięci. Obraz jest gotowy do odczytu tekstu.';
+}
+
+export function formatFrameTelemetry(frame: {
+  width: number;
+  height: number;
+  sizeBytes: number;
+  durationMs: number;
+  averageLuminance: number;
+}): string {
+  const kb = Math.round(frame.sizeBytes / 1024);
+  const lumPercent = Math.round(frame.averageLuminance * 100);
+  return `Kadr w RAM: ${frame.width}x${frame.height} (${kb} KB, ${frame.durationMs} ms, jasność: ${lumPercent}%)`;
+}
