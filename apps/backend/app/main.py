@@ -16,6 +16,8 @@ from app.core.errors import (
     problem_details_exception_handler,
     validation_exception_handler,
 )
+from app.core.security import SecurityHeadersMiddleware
+from app.middlewares import RateLimitMiddleware, TelemetryMiddleware
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -25,7 +27,10 @@ app = FastAPI(
     redoc_url="/redoc" if settings.DEBUG else None,
 )
 
-# CORS Middleware
+# Rejestracja middleware w kolejności przetwarzania żądań
+app.add_middleware(TelemetryMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,

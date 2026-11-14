@@ -25,6 +25,14 @@ class Settings(BaseSettings):
     # CORS
     ALLOWED_ORIGINS: list[str] = ["*"]
 
+    # Bezpieczeństwo i Rate Limiting 
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_PER_MINUTE: int = 15
+    SECURITY_HEADERS_ENABLED: bool = True
+    ENABLE_HSTS: bool = False
+    API_KEY: str | None = None
+    API_KEY_HEADER_NAME: str = "X-API-Key"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

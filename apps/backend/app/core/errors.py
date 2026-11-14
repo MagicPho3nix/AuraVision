@@ -47,6 +47,14 @@ TTS_FEEDBACK_MESSAGES = {
         "Wystąpił wewnętrzny błąd podczas analizy obrazu. "
         "Spróbuj ponownie."
     ),
+    "RATE_LIMIT_EXCEEDED": (
+        "Wysyłasz zapytania zbyt szybko. "
+        "Odczekaj chwilę przed kolejną próbą."
+    ),
+    "UNAUTHORIZED": (
+        "Brak autoryzacji do korzystania z serwera asystenta. "
+        "Skontaktuj się z administratorem."
+    ),
 }
 
 

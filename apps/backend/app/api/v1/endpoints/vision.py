@@ -1,7 +1,8 @@
 import base64
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, Request, status
 from app.core.config import settings
 from app.core.errors import ProblemDetailsException, TTS_FEEDBACK_MESSAGES
+from app.core.security import verify_api_key
 from app.schemas.vision import (
     VisionDescribeRequest,
     VisionDescribeResponse,
@@ -15,10 +16,12 @@ router = APIRouter()
     "/describe",
     response_model=VisionDescribeResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_api_key)],
     summary="Audiodeskrypcja otoczenia na podstawie klatki wizyjnej",
 )
 async def describe_scene(
     request: VisionDescribeRequest,
+    http_request: Request,
 ) -> VisionDescribeResponse:
     """Odbiera klatkę JPEG w Base64 i zwraca zwięzłą audiodeskrypcję w języku polskim."""
     # 1. Walidacja Base64 in-memory (Zero-Disk Footprint)
@@ -42,5 +45,11 @@ async def describe_scene(
         ) from exc
 
     # 2. Dynamiczny dispatch do silnika vLLM (PagedAttention) lub Mock Providera
-    return await model_router.describe(request)
+    response = await model_router.describe(request)
+
+    # 3. Przekazanie metryk inferencji do middleware telemetrii (Server-Timing)
+    http_request.state.vllm_ttft_ms = response.metrics.vllm_ttft_ms
+    http_request.state.vllm_generation_ms = response.metrics.vllm_generation_ms
+
+    return response
 
