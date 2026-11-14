@@ -21,6 +21,8 @@ services:
     networks:
       - auravision-net
 
+  # Kontener B: Silnik inferencyjny vLLM z algorytmem PagedAttention (KV Cache < 4% overhead)
+  # Zoptymalizowany pod lokalną kartę 8 GB VRAM (Qwen2.5-VL-3B-Instruct, limit alokacji 0.85)
   auravision-vllm:
     image: vllm/vllm-openai:latest
     container_name: auravision-vllm
@@ -29,6 +31,7 @@ services:
     ports:
       - "8001:8000"
     volumes:
+      # Trwały cache wag modeli Hugging Face (zapobiega ponownemu pobieraniu ~6.5 GB wag)
       - ~/.cache/huggingface:/root/.cache/huggingface
     environment:
       - HUGGING_FACE_HUB_TOKEN=${HUGGING_FACE_HUB_TOKEN:-}

@@ -6,7 +6,7 @@ from app.schemas.vision import (
     VisionDescribeRequest,
     VisionDescribeResponse,
 )
-from app.services.mock_provider import mock_vision_provider
+from app.services.model_router import model_router
 
 router = APIRouter()
 
@@ -41,11 +41,6 @@ async def describe_scene(
             type_uri="https://auravision.app/errors/invalid-payload",
         ) from exc
 
-    # 2. Tryb deweloperski (Mock Provider)
-    if settings.MOCK_AI_RESPONSE:
-        return await mock_vision_provider.generate_description(request)
-
-    # 3. W docelowej architekturze Etapu 2 (TASK-202): dispatch do vLLM
-    # Jeśli vLLM nie jest jeszcze wdrożony, mock_provider służy jako bezpieczny fallback
-    return await mock_vision_provider.generate_description(request)
+    # 2. Dynamiczny dispatch do silnika vLLM (PagedAttention) lub Mock Providera
+    return await model_router.describe(request)
 

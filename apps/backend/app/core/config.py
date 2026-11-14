@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     # Adres i model silnika vLLM z PagedAttention (lokalny lub chmurowy)
     VLLM_API_BASE_URL: str = "http://auravision-vllm:8000/v1"
     VLLM_MODEL_NAME: str = "Qwen/Qwen2.5-VL-3B-Instruct"
+    VLLM_TIMEOUT_SECONDS: float = 3.5
+    VLLM_MAX_TOKENS: int = 40
+    VLLM_TEMPERATURE: float = 0.2
 
     # CORS
     ALLOWED_ORIGINS: list[str] = ["*"]
