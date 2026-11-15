@@ -1,5 +1,3 @@
-"""Ochrona zasobów GPU przed przeciążeniem i atakami DoS (Rate Limiting)."""
-
 import time
 from collections import defaultdict
 from typing import Callable
@@ -13,7 +11,7 @@ EXCLUDED_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    """Ogranicza częstotliwość żądań per IP, chroniąc GPU przed przeciążeniem."""
+    """Ogranicza częstotliwość żądań per IP w oknie czasowym."""
 
     def __init__(self, app, max_requests: int | None = None, window_seconds: int = 60) -> None:
         super().__init__(app)
@@ -26,9 +24,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         max_req = self.custom_max_requests if self.custom_max_requests is not None else settings.RATE_LIMIT_PER_MINUTE
-        client_ip = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-        if not client_ip:
-            client_ip = request.client.host if request.client else "unknown"
+        client_ip = request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or (
+            request.client.host if request.client else "unknown"
+        )
 
         now = time.time()
         window_start = now - self.window_seconds

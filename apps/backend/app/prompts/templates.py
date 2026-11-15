@@ -1,7 +1,4 @@
-"""Szablony promptów systemowych dla modeli wizyjnych (Qwen2.5-VL / Pixtral).
-
-Eliminacja uprzejmości, 2-3 zwięzłe zdania, priorytety bezpieczeństwa.
-"""
+"""Szablony promptów systemowych dla modeli wizyjnych."""
 
 SYSTEM_PROMPT_SPATIAL_SAFETY = """Jesteś asystentem osoby całkowicie niewidomej.
 Opisz otoczenie w MAKSYMALNIE 2-3 krótkich zdaniach w języku polskim.
@@ -18,4 +15,3 @@ ZASADY BEZWZGLĘDNE:
 1. Podaj dokładnie odczytany tekst (nazwy, numery gabinetów, kwoty, daty ważności, szyldy).
 2. Jeśli tekst jest częściowo ucięty lub nieczytelny, poinformuj o tym zwięźle.
 3. ZAKAZ formułek wstępnych."""
-

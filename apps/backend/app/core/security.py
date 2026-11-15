@@ -1,17 +1,14 @@
-"""Moduł bezpieczeństwa transportu, nagłówków HTTP i autoryzacji."""
-
 from typing import Callable
-from fastapi import Request, Response, status
+from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.config import settings
 from app.core.errors import ProblemDetailsException, TTS_FEEDBACK_MESSAGES
-
 
 DOCS_PATHS = {"/docs", "/redoc", "/openapi.json"}
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
-    """Wstrzykuje restrykcyjne nagłówki bezpieczeństwa (HSTS, CSP, no-sniff, frame-deny)."""
+    """Wstrzykuje nagłówki bezpieczeństwa HTTP (HSTS, CSP, no-sniff, frame-deny)."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         response: Response = await call_next(request)
@@ -21,7 +18,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["Referrer-Policy"] = "no-referrer"
 
-            # Dla interaktywnej dokumentacji Swagger UI zezwalamy na assety CDN
+            # Dla dokumentacji Swagger UI zezwalamy na assety CDN
             if request.url.path in DOCS_PATHS:
                 response.headers["Content-Security-Policy"] = (
                     "default-src 'self'; "
@@ -40,14 +37,14 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 async def verify_api_key(request: Request) -> None:
-    """Weryfikuje klucz API, jeśli został zdefiniowany w konfiguracji."""
+    """Weryfikuje klucz API, jeśli został skonfigurowany w zmiennych środowiskowych."""
     if not settings.API_KEY:
         return
 
     client_key = request.headers.get(settings.API_KEY_HEADER_NAME)
     if client_key != settings.API_KEY:
         raise ProblemDetailsException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
+            status_code=401,
             error_code="UNAUTHORIZED",
             title="Unauthorized API Access",
             detail="Brak lub nieprawidłowy klucz API w nagłówku żądania.",

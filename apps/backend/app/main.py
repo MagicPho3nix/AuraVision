@@ -39,7 +39,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Rejestracja obsługi błędów RFC 7807 ze zwracanym polem tts_feedback_pl
+# Rejestracja obsługi błędów RFC 7807
 app.add_exception_handler(ProblemDetailsException, problem_details_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
@@ -55,4 +55,3 @@ async def health_check() -> dict[str, str | bool]:
         "mock_mode": settings.MOCK_AI_RESPONSE,
         "vllm_model": settings.VLLM_MODEL_NAME,
     }
-

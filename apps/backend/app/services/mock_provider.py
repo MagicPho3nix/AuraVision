@@ -20,7 +20,7 @@ MOCK_NARRATIONS: dict[OperationalMode, str] = {
 
 
 class MockVisionProvider:
-    """Dostawca syntetycznej audiodeskrypcji do testów deweloperskich bez GPU."""
+    """Dostawca syntetycznej audiodeskrypcji do testów deweloperskich."""
 
     @staticmethod
     async def generate_description(
@@ -28,14 +28,12 @@ class MockVisionProvider:
     ) -> VisionDescribeResponse:
         start_time = time.perf_counter()
 
-        # Symulacja realistycznego czasu generacji modelu (np. 800 ms)
-        delay_seconds = settings.MOCK_LATENCY_MS / 1000.0
-        await asyncio.sleep(delay_seconds)
+        # Symulacja czasu przetwarzania inferencji AI
+        await asyncio.sleep(settings.MOCK_LATENCY_MS / 1000.0)
 
         elapsed_ms = int((time.perf_counter() - start_time) * 1000)
         ttft_ms = min(250, int(elapsed_ms * 0.35))
         generation_ms = max(0, elapsed_ms - ttft_ms)
-
         narration = MOCK_NARRATIONS[request.mode]
 
         return VisionDescribeResponse(
@@ -52,4 +50,3 @@ class MockVisionProvider:
 
 
 mock_vision_provider = MockVisionProvider()
-

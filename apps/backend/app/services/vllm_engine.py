@@ -1,9 +1,3 @@
-"""Klient inferencyjny vLLM z algorytmem PagedAttention.
-
-Komunikuje się z OpenAI-compatible endpointem vLLM zoptymalizowanym pod kątem
-eliminacji fragmentacji pamięci VRAM (PagedAttention) na GPU 8 GB.
-"""
-
 import time
 from typing import Any
 import httpx
@@ -87,7 +81,7 @@ class VLLMEngineClient:
         narration = data["choices"][0]["message"]["content"].strip()
         tokens_count = data.get("usage", {}).get("completion_tokens", len(narration.split()))
 
-        # TTFT to zazwyczaj ~35% łącznego czasu inferencji (zgodnie z budżetem PagedAttention)
+        # Szacowanie TTFT (~35% łącznego czasu inferencji)
         ttft_ms = int(duration_ms * 0.35)
         generation_ms = max(duration_ms - ttft_ms, 1)
         priority = "warning" if any(w in narration.lower() for w in WARNING_KEYWORDS) else "normal"
@@ -106,4 +100,3 @@ class VLLMEngineClient:
 
 
 vllm_engine_client = VLLMEngineClient()
-

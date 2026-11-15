@@ -1,5 +1,3 @@
-"""Middleware telemetrii czasowej i identyfikacji żądań (Server-Timing & X-Request-ID)."""
-
 import time
 import uuid
 from typing import Callable
@@ -8,7 +6,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 
 class TelemetryMiddleware(BaseHTTPMiddleware):
-    """Mierzy całkowity czas przetwarzania zapytania oraz dołącza unikalny identyfikator."""
+    """Mierzy czas przetwarzania zapytania oraz dołącza nagłówki telemetrii."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         request_id = request.headers.get("X-Request-ID") or f"req_{uuid.uuid4().hex[:12]}"
@@ -20,7 +18,7 @@ class TelemetryMiddleware(BaseHTTPMiddleware):
 
         timing_entries = [f"total;dur={total_duration_ms:.1f};desc=\"Total ASGI Duration\""]
 
-        # Dołączenie szczegółowych metryk inferencji vLLM jeśli zostały wyliczone
+        # Dołączenie szczegółowych metryk inferencji vLLM jeśli zostały zarejestrowane
         vllm_ttft = getattr(request.state, "vllm_ttft_ms", None)
         vllm_gen = getattr(request.state, "vllm_generation_ms", None)
         if vllm_ttft is not None:

@@ -1,11 +1,11 @@
 from typing import Any
-from fastapi import Request, status
+from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
 class ProblemDetailsException(Exception):
-    """Wyjątek bazowy zgodny z RFC 7807 wzbogacony o syntezę mowy tts_feedback_pl."""
+    """Wyjątek błędu zgodny ze standardem RFC 7807 z komunikatem głosowym."""
 
     def __init__(
         self,
@@ -25,43 +25,22 @@ class ProblemDetailsException(Exception):
         super().__init__(detail)
 
 
-# Standardowe komunikaty zaradcze w języku polskim dla osób niewidomych
+# Komunikaty głosowe (TTS) dla asystenta mowy
 TTS_FEEDBACK_MESSAGES = {
-    "LOW_LIGHT": (
-        "Obraz jest zbyt ciemny lub obiektyw jest zasłonięty. "
-        "Upewnij się, że aparat nie jest zakryty."
-    ),
-    "NETWORK_TIMEOUT": (
-        "Przekroczono limit czasu oczekiwania na odpowiedź sztucznej inteligencji. "
-        "Spróbuj ponownie."
-    ),
-    "SERVER_OVERLOAD": (
-        "Serwer sztucznej inteligencji jest chwilowo przeciążony. "
-        "Spróbuj ponownie za moment."
-    ),
-    "INVALID_PAYLOAD": (
-        "Przesłano nieprawidłowy format danych obrazu. "
-        "Spróbuj ponownie."
-    ),
-    "INTERNAL_AI_ERROR": (
-        "Wystąpił wewnętrzny błąd podczas analizy obrazu. "
-        "Spróbuj ponownie."
-    ),
-    "RATE_LIMIT_EXCEEDED": (
-        "Wysyłasz zapytania zbyt szybko. "
-        "Odczekaj chwilę przed kolejną próbą."
-    ),
-    "UNAUTHORIZED": (
-        "Brak autoryzacji do korzystania z serwera asystenta. "
-        "Skontaktuj się z administratorem."
-    ),
+    "LOW_LIGHT": "Obraz jest zbyt ciemny lub obiektyw jest zasłonięty. Upewnij się, że aparat nie jest zakryty.",
+    "NETWORK_TIMEOUT": "Przekroczono limit czasu oczekiwania na odpowiedź sztucznej inteligencji. Spróbuj ponownie.",
+    "SERVER_OVERLOAD": "Serwer sztucznej inteligencji jest chwilowo przeciążony. Spróbuj ponownie za moment.",
+    "INVALID_PAYLOAD": "Przesłano nieprawidłowy format danych obrazu. Spróbuj ponownie.",
+    "INTERNAL_AI_ERROR": "Wystąpił wewnętrzny błąd podczas analizy obrazu. Spróbuj ponownie.",
+    "RATE_LIMIT_EXCEEDED": "Wysyłasz zapytania zbyt szybko. Odczekaj chwilę przed kolejną próbą.",
+    "UNAUTHORIZED": "Brak autoryzacji do korzystania z serwera asystenta. Skontaktuj się z administratorem.",
 }
 
 
 async def problem_details_exception_handler(
     request: Request, exc: ProblemDetailsException
 ) -> JSONResponse:
-    """Obsługa wyjątków domenowych RFC 7807."""
+    """Formatowanie błędów domenowych do schematu RFC 7807."""
     payload: dict[str, Any] = {
         "type": exc.type_uri,
         "title": exc.title,
@@ -71,21 +50,16 @@ async def problem_details_exception_handler(
         "error_code": exc.error_code,
         "tts_feedback_pl": exc.tts_feedback_pl,
     }
-    return JSONResponse(
-        status_code=exc.status_code,
-        content=payload,
-        media_type="application/problem+json",
-    )
+    return JSONResponse(status_code=exc.status_code, content=payload, media_type="application/problem+json")
 
 
 async def validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
-    """Normalizacja błędów walidacji Pydantic do RFC 7807."""
-    error_details = exc.errors()
+    """Normalizacja błędów walidacji Pydantic do schematu RFC 7807."""
     detail_msg = "; ".join(
         f"{'.'.join(str(loc) for loc in err.get('loc', []))}: {err.get('msg')}"
-        for err in error_details
+        for err in exc.errors()
     )
     payload: dict[str, Any] = {
         "type": "https://auravision.app/errors/invalid-payload",
@@ -96,8 +70,4 @@ async def validation_exception_handler(
         "error_code": "INVALID_PAYLOAD",
         "tts_feedback_pl": TTS_FEEDBACK_MESSAGES["INVALID_PAYLOAD"],
     }
-    return JSONResponse(
-        status_code=422,
-        content=payload,
-        media_type="application/problem+json",
-    )
+    return JSONResponse(status_code=422, content=payload, media_type="application/problem+json")
