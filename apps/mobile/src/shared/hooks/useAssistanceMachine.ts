@@ -1,20 +1,18 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
-import { SYSTEM_CONSTANTS } from '@/config';
+import { Platform } from 'react-native';
 import {
   AssistanceState,
+  ClientTelemetry,
   OperationalMode,
   STATE_PROMPT_TEXTS,
   getNextOperationalMode,
-  getSpokenSuccessText,
   formatFrameTelemetry,
 } from '../types';
-import { useCameraSnapshot, FrameCaptureResult } from '@/features/vision-capture';
+import { normalizeApiError } from '../utils';
+import { useCameraSnapshot, uploadFrame } from '@/features/vision-capture';
 import { useHapticPulse } from '@/features/sensory-feedback';
 import { useSpeechQueue, TTS_MESSAGES } from '@/features/audio-narration';
 
-/**
- * Maszyna stanów asystenta wizyjnego AuraVision (IDLE -> CAPTURING -> TRANSMITTING -> SPEAKING -> ERROR)
- */
 export function useAssistanceMachine() {
   const [state, setState] = useState<AssistanceState>('IDLE');
   const [mode, setModeState] = useState<OperationalMode>('spatial_safety');
@@ -24,6 +22,7 @@ export function useAssistanceMachine() {
   stateRef.current = state;
   const modeRef = useRef<OperationalMode>('spatial_safety');
   modeRef.current = mode;
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const { cameraRef, isCapturing, captureFrame, permission, requestPermission, onCameraReady, onMountError } =
     useCameraSnapshot();
@@ -49,63 +48,19 @@ export function useAssistanceMachine() {
   const toggleMode = useCallback(() => changeMode(getNextOperationalMode(modeRef.current)), [changeMode]);
   const setMode = useCallback((newMode: OperationalMode) => changeMode(newMode), [changeMode]);
 
-  const handleCaptureError = useCallback(
-    async (error: { code: string; userFeedbackPl: string; message: string }) => {
-      setState('ERROR');
-      if (error.code === 'LOW_LIGHT') {
-        await triggerWarning();
-        await speak(TTS_MESSAGES.LOW_LIGHT);
-      } else {
-        await triggerError();
-        await speak(error.userFeedbackPl);
-      }
-      const isExpected = error.code === 'LOW_LIGHT' || error.code === 'PERMISSION_DENIED';
-      setCustomFeedback(isExpected ? error.userFeedbackPl : `${error.userFeedbackPl}\n\n[${error.message}]`);
-
-      setTimeout(() => {
-        if (stateRef.current === 'ERROR') {
-          setState('IDLE');
-          setCustomFeedback(null);
-        }
-      }, 5000);
-    },
-    [triggerWarning, triggerError, speak]
-  );
-
-  const handleCaptureSuccess = useCallback(
-    async (frame: FrameCaptureResult) => {
-      await triggerSuccess();
-      setState('SPEAKING');
-
-      await speak(getSpokenSuccessText(modeRef.current), {
-        onDone: () => {
-          setState('IDLE');
-          setCustomFeedback(null);
-        },
-        onStopped: () => {
-          setState('IDLE');
-          setCustomFeedback(null);
-        },
-      });
-
-      setCustomFeedback(formatFrameTelemetry(frame));
-      setTimeout(() => setCustomFeedback(null), 4500);
-    },
-    [triggerSuccess, speak]
-  );
+  const resetToIdle = useCallback(() => {
+    setState('IDLE');
+    setCustomFeedback(null);
+  }, []);
 
   const handleScreenTap = useCallback(async (): Promise<void> => {
-    // 1. Natychmiastowe wyciszenie mowy gestem tap-to-mute
-    if (isSpeaking) {
+    // 1. Natychmiastowe wyciszenie mowy gestem tap-to-mute lub anulowanie trwającego zapytania
+    if (isSpeaking || isProcessing) {
+      abortControllerRef.current?.abort();
       await stopSpeech();
+      await stopAudioPulse();
       await triggerCapture();
-      setState('IDLE');
-      setCustomFeedback(null);
-      return;
-    }
-
-    // 2. Idempotentność i blokada wielokliku
-    if (stateRef.current === 'CAPTURING' || stateRef.current === 'TRANSMITTING') {
+      resetToIdle();
       return;
     }
 
@@ -125,56 +80,89 @@ export function useAssistanceMachine() {
     setState('CAPTURING');
     setCustomFeedback(null);
     await startAudioPulse();
-    setState('TRANSMITTING');
-
-    let isTimeoutTriggered = false;
-    const timeoutTimer = setTimeout(async () => {
-      if (stateRef.current === 'CAPTURING' || stateRef.current === 'TRANSMITTING') {
-        isTimeoutTriggered = true;
-        await stopAudioPulse();
-        setState('ERROR');
-        await triggerError();
-        setCustomFeedback('Przekroczono czas oczekiwania (Timeout 4.0 s)');
-        await speak(TTS_MESSAGES.NETWORK_TIMEOUT);
-      }
-    }, SYSTEM_CONSTANTS.LATENCY_TIMEOUT_MS);
 
     try {
-      const result = await captureFrame({
-        maxDimension: SYSTEM_CONSTANTS.MAX_FRAME_DIMENSION_PX,
-        quality: SYSTEM_CONSTANTS.JPEG_COMPRESSION_QUALITY,
-      });
+      const captureResult = await captureFrame();
 
-      clearTimeout(timeoutTimer);
-      if (isTimeoutTriggered) return;
-      await stopAudioPulse();
-
-      if (!result.success) {
-        await handleCaptureError(result.error);
+      if (!captureResult.success) {
+        await stopAudioPulse();
+        setState('ERROR');
+        if (captureResult.error.code === 'LOW_LIGHT') {
+          await triggerWarning();
+          await speak(TTS_MESSAGES.LOW_LIGHT);
+        } else {
+          await triggerError();
+          await speak(captureResult.error.userFeedbackPl);
+        }
+        setCustomFeedback(captureResult.error.userFeedbackPl);
+        setTimeout(resetToIdle, 5000);
         return;
       }
 
-      await handleCaptureSuccess(result.frame);
-    } catch {
-      clearTimeout(timeoutTimer);
+      // Faza transmisji i inferencji AI
+      setState('TRANSMITTING');
+      abortControllerRef.current = new AbortController();
+
+      const telemetry: ClientTelemetry = {
+        capture_duration_ms: captureResult.frame.durationMs,
+        device_model: Platform.select({ ios: 'Apple Device', android: 'Android Device', default: 'Mobile Device' }),
+        os_version: `${Platform.OS} ${Platform.Version}`,
+        network_type: 'wifi',
+      };
+
+      const response = await uploadFrame({
+        imageData: captureResult.frame.base64,
+        mode: modeRef.current,
+        telemetry,
+        signal: abortControllerRef.current.signal,
+      });
+
       await stopAudioPulse();
+
+      if (response.priority_level === 'warning') {
+        await triggerWarning();
+      } else {
+        await triggerSuccess();
+      }
+
+      setState('SPEAKING');
+      await speak(response.narration, {
+        onDone: resetToIdle,
+        onStopped: resetToIdle,
+      });
+
+      setCustomFeedback(formatFrameTelemetry(captureResult.frame));
+      setTimeout(() => setCustomFeedback(null), 4500);
+    } catch (error) {
+      await stopAudioPulse();
+      const normalized = normalizeApiError(error);
+
+      if (normalized.isAborted) {
+        resetToIdle();
+        return;
+      }
+
       setState('ERROR');
       await triggerError();
-      await speak(TTS_MESSAGES.GENERIC_ERROR);
+      setCustomFeedback(normalized.ttsFeedbackPl);
+      await speak(normalized.ttsFeedbackPl);
+      setTimeout(resetToIdle, 5000);
     }
   }, [
     isSpeaking,
+    isProcessing,
     permission,
     requestPermission,
     captureFrame,
     triggerCapture,
+    triggerSuccess,
+    triggerWarning,
     triggerError,
     startAudioPulse,
     stopAudioPulse,
     speak,
     stopSpeech,
-    handleCaptureError,
-    handleCaptureSuccess,
+    resetToIdle,
   ]);
 
   const handleScreenLongPress = useCallback(async (): Promise<void> => {
@@ -183,12 +171,13 @@ export function useAssistanceMachine() {
     setState('SPEAKING');
     const repeated = await repeatLast();
     if (!repeated) {
-      setState('IDLE');
+      resetToIdle();
     }
-  }, [isProcessing, triggerCapture, repeatLast]);
+  }, [isProcessing, triggerCapture, repeatLast, resetToIdle]);
 
   useEffect(() => {
     return () => {
+      abortControllerRef.current?.abort();
       stopAudioPulse();
       stopSpeech();
     };
