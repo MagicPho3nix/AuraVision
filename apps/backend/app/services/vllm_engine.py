@@ -3,7 +3,7 @@ from typing import Any
 import httpx
 from app.core.config import settings
 from app.core.errors import ProblemDetailsException, TTS_FEEDBACK_MESSAGES
-from app.prompts import get_system_prompt
+from app.services.prompt_builder import prompt_builder
 from app.schemas.vision import (
     InferenceMetrics,
     VisionDescribeRequest,
@@ -25,21 +25,11 @@ class VLLMEngineClient:
     ) -> VisionDescribeResponse:
         """Wysyła kadr i prompt do silnika vLLM, zwracając audiodeskrypcję i metryki."""
         start_time = time.perf_counter()
-        system_prompt = get_system_prompt(request.mode)
         endpoint_url = f"{self.base_url}/chat/completions"
 
         payload: dict[str, Any] = {
             "model": self.model_name,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": "Opisz to ujęcie zgodnie z wytycznymi systemowymi."},
-                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{request.image_data}"}},
-                    ],
-                },
-            ],
+            "messages": prompt_builder.build_chat_messages(request),
             "max_tokens": settings.VLLM_MAX_TOKENS,
             "temperature": settings.VLLM_TEMPERATURE,
         }
