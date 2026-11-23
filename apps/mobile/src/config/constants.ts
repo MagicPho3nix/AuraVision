@@ -3,8 +3,8 @@
  */
 
 export const SYSTEM_CONSTANTS = {
-  /** Twardy timeout żądania sieciowego (RFC 7807 Fail-Safe) */
-  LATENCY_TIMEOUT_MS: 4000,
+  /** Twardy timeout żądania sieciowego (zwiększony do 12s na czas testów z lokalną kartą GPU) */
+  LATENCY_TIMEOUT_MS: 12000,
 
   /** Cel opóźnienia P90 całego potoku End-to-End */
   LATENCY_TARGET_E2E_MS: 2000,

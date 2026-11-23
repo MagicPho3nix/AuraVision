@@ -8,7 +8,7 @@ def test_latency_budget_configuration():
     """Weryfikuje konfigurację budżetu opóźnień i ograniczeń generacji tokenów."""
     assert settings.LATENCY_BUDGET_MAX_E2E_MS == 2000
     assert settings.LATENCY_BUDGET_TARGET_MS == 1540
-    assert settings.VLLM_MAX_TOKENS <= 40
+    assert settings.VLLM_MAX_TOKENS <= 60
     assert settings.VLLM_TEMPERATURE <= 0.2
     assert settings.VLLM_TOP_P == 0.9
     assert "\n\n" in settings.VLLM_STOP_SEQUENCES

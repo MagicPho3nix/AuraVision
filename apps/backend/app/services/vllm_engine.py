@@ -13,6 +13,19 @@ from app.schemas.vision import (
 WARNING_KEYWORDS = ("uwaga", "stopień", "krawędź", "próg", "przeszkod", "niebezpiecz")
 
 
+def clean_truncated_narration(text: str) -> str:
+    """Obcina uciętą końcówkę wypowiedzi do ostatniej pełnej kropki lub znaku zapytania."""
+    trimmed = text.strip()
+    if not trimmed:
+        return trimmed
+    if trimmed[-1] in (".", "!", "?"):
+        return trimmed
+    last_punct = max(trimmed.rfind("."), trimmed.rfind("!"), trimmed.rfind("?"))
+    if last_punct > 15:
+        return trimmed[: last_punct + 1].strip()
+    return trimmed + "."
+
+
 class VLLMEngineClient:
     """Asynchroniczny klient silnika inferencyjnego vLLM."""
 
@@ -70,13 +83,17 @@ class VLLMEngineClient:
 
         duration_ms = int((time.perf_counter() - start_time) * 1000)
         data = response.json()
-        narration = data["choices"][0]["message"]["content"].strip()
+        raw_narration = data["choices"][0]["message"]["content"].strip()
+        narration = clean_truncated_narration(raw_narration)
         tokens_count = data.get("usage", {}).get("completion_tokens", len(narration.split()))
 
         # Szacowanie TTFT (~35% łącznego czasu inferencji)
         ttft_ms = int(duration_ms * 0.35)
         generation_ms = max(duration_ms - ttft_ms, 1)
         priority = "warning" if any(w in narration.lower() for w in WARNING_KEYWORDS) else "normal"
+
+        print(f"\n[AuraVision AI] Tryb: {request.mode.value} | Czas: {duration_ms}ms | Priorytet: {priority}")
+        print(f">> \"{narration}\"\n", flush=True)
 
         return VisionDescribeResponse(
             narration=narration,

@@ -1,4 +1,7 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
@@ -19,8 +22,8 @@ class Settings(BaseSettings):
     VLLM_API_BASE_URL: str = "http://auravision-vllm:8000/v1"
     VLLM_MODEL_NAME: str = "Qwen/Qwen2.5-VL-3B-Instruct"
     VLLM_TIMEOUT_SECONDS: float = 3.5
-    VLLM_MAX_TOKENS: int = 40
-    VLLM_TEMPERATURE: float = 0.2
+    VLLM_MAX_TOKENS: int = 60
+    VLLM_TEMPERATURE: float = 0.0
     VLLM_TOP_P: float = 0.9
     VLLM_STOP_SEQUENCES: list[str] = ["\n\n"]
 
@@ -40,7 +43,7 @@ class Settings(BaseSettings):
     API_KEY_HEADER_NAME: str = "X-API-Key"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(_BACKEND_DIR / ".env") if (_BACKEND_DIR / ".env").exists() else ".env",
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
