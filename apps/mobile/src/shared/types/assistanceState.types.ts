@@ -84,3 +84,18 @@ export function formatFrameTelemetry(frame: {
   const lumPercent = Math.round(frame.averageLuminance * 100);
   return `Kadr w RAM: ${frame.width}x${frame.height} (${kb} KB, ${frame.durationMs} ms, jasność: ${lumPercent}%)`;
 }
+
+export function formatPipelineTelemetry(
+  frame: {
+    width: number;
+    height: number;
+    sizeBytes: number;
+    durationMs: number;
+    averageLuminance: number;
+  },
+  e2eDurationMs: number
+): string {
+  const kb = Math.round(frame.sizeBytes / 1024);
+  const status = e2eDurationMs <= 2000 ? 'OK' : 'PRZEKROCZONO';
+  return `RAM: ${kb} KB | Kadr: ${frame.durationMs} ms | E2E: ${e2eDurationMs} ms (${status})`;
+}

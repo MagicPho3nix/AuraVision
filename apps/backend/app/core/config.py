@@ -11,9 +11,9 @@ class Settings(BaseSettings):
     # Timeout fail-safe
     LATENCY_TIMEOUT_MS: int = 4000
 
-    # Tryb deweloperski (Mock Provider)
+    # Tryb deweloperski (Mock Provider) - zoptymalizowana inferencja vLLM PagedAttention
     MOCK_AI_RESPONSE: bool = True
-    MOCK_LATENCY_MS: int = 800
+    MOCK_LATENCY_MS: int = 250
 
     # Konfiguracja silnika vLLM
     VLLM_API_BASE_URL: str = "http://auravision-vllm:8000/v1"
@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     VLLM_TIMEOUT_SECONDS: float = 3.5
     VLLM_MAX_TOKENS: int = 40
     VLLM_TEMPERATURE: float = 0.2
+    VLLM_TOP_P: float = 0.9
+    VLLM_STOP_SEQUENCES: list[str] = ["\n\n"]
+
+    # Budżet opóźnień potoku inferencji E2E
+    LATENCY_BUDGET_MAX_E2E_MS: int = 2000
+    LATENCY_BUDGET_TARGET_MS: int = 1540
 
     # CORS
     ALLOWED_ORIGINS: list[str] = ["*"]

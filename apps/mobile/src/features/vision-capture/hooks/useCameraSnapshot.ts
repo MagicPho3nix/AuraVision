@@ -50,15 +50,13 @@ export function useCameraSnapshot() {
         };
       }
 
-      // Krótki bufor stabilizacji sensora po pierwszym montażu
-      if (!isCameraReadyRef.current) {
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      }
-
       setIsCapturing(true);
 
       try {
-        const photo = await cameraRef.current.takePictureAsync({ quality: 0.8 });
+        const photo = await cameraRef.current.takePictureAsync({
+          quality: 0.75,
+          shutterSound: false,
+        });
 
         if (!photo?.uri) {
           return {

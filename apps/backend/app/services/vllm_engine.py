@@ -32,6 +32,8 @@ class VLLMEngineClient:
             "messages": prompt_builder.build_chat_messages(request),
             "max_tokens": settings.VLLM_MAX_TOKENS,
             "temperature": settings.VLLM_TEMPERATURE,
+            "top_p": settings.VLLM_TOP_P,
+            "stop": settings.VLLM_STOP_SEQUENCES,
         }
 
         try:

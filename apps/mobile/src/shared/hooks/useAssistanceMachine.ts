@@ -6,7 +6,7 @@ import {
   OperationalMode,
   STATE_PROMPT_TEXTS,
   getNextOperationalMode,
-  formatFrameTelemetry,
+  formatPipelineTelemetry,
 } from '../types';
 import { normalizeApiError } from '../utils';
 import { useCameraSnapshot, uploadFrame } from '@/features/vision-capture';
@@ -54,6 +54,8 @@ export function useAssistanceMachine() {
   }, []);
 
   const handleScreenTap = useCallback(async (): Promise<void> => {
+    const tapStartTime = Date.now();
+
     // 1. Natychmiastowe wyciszenie mowy gestem tap-to-mute lub anulowanie trwającego zapytania
     if (isSpeaking || isProcessing) {
       abortControllerRef.current?.abort();
@@ -64,13 +66,13 @@ export function useAssistanceMachine() {
       return;
     }
 
-    await triggerCapture();
+    void triggerCapture();
 
     if (!permission?.granted) {
       const result = await requestPermission();
       if (!result.granted) {
         setState('ERROR');
-        await triggerError();
+        void triggerError();
         setCustomFeedback('Wymagany dostęp do aparatu');
         await speak(TTS_MESSAGES.PERMISSION_DENIED);
         return;
@@ -79,7 +81,7 @@ export function useAssistanceMachine() {
 
     setState('CAPTURING');
     setCustomFeedback(null);
-    await startAudioPulse();
+    void startAudioPulse();
 
     try {
       const captureResult = await captureFrame();
@@ -117,21 +119,22 @@ export function useAssistanceMachine() {
         signal: abortControllerRef.current.signal,
       });
 
-      await stopAudioPulse();
+      void stopAudioPulse();
 
       if (response.priority_level === 'warning') {
-        await triggerWarning();
+        void triggerWarning();
       } else {
-        await triggerSuccess();
+        void triggerSuccess();
       }
 
       setState('SPEAKING');
+      const e2eDurationMs = Date.now() - tapStartTime;
       await speak(response.narration, {
         onDone: resetToIdle,
         onStopped: resetToIdle,
       });
 
-      setCustomFeedback(formatFrameTelemetry(captureResult.frame));
+      setCustomFeedback(formatPipelineTelemetry(captureResult.frame, e2eDurationMs));
       setTimeout(() => setCustomFeedback(null), 4500);
     } catch (error) {
       await stopAudioPulse();
