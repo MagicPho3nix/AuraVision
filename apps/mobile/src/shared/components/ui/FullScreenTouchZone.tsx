@@ -26,6 +26,8 @@ export const FullScreenTouchZone: React.FC<FullScreenTouchZoneProps> = ({
     <AccessiblePressable
       accessibilityLabel={label}
       accessibilityHint={hint}
+      accessibilityRole="button"
+      accessibilityLiveRegion="polite"
       disabled={disabled || isProcessing}
       onPress={onPress}
       onLongPress={onLongPress}
@@ -34,7 +36,10 @@ export const FullScreenTouchZone: React.FC<FullScreenTouchZoneProps> = ({
       }`}
       {...rest}
     >
-      <Text className="text-a11y-yellow text-center text-2xl font-bold leading-relaxed px-4">
+      <Text
+        maxFontSizeMultiplier={2.0}
+        className="text-a11y-yellow text-center text-2xl font-bold leading-relaxed px-4"
+      >
         {promptText}
       </Text>
     </AccessiblePressable>

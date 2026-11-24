@@ -25,7 +25,7 @@ export const HighContrastBadge: React.FC<HighContrastBadgeProps> = ({
 
   return (
     <View className={`border px-2 py-0.5 rounded ${styles.container} ${className}`.trim()}>
-      <Text className={`font-bold text-xs ${styles.text}`}>
+      <Text maxFontSizeMultiplier={2.0} className={`font-bold text-xs ${styles.text}`}>
         {label}
       </Text>
     </View>

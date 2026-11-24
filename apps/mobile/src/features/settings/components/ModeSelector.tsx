@@ -33,10 +33,10 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
       disabled={disabled}
     >
       <View className="flex-row items-center">
-        <Text className="text-a11y-yellow font-bold text-lg">AuraVision</Text>
+        <Text maxFontSizeMultiplier={2.0} className="text-a11y-yellow font-bold text-lg">AuraVision</Text>
       </View>
       <View className="flex-row items-center">
-        <Text className="text-a11y-white font-semibold text-base mr-2">
+        <Text maxFontSizeMultiplier={2.0} className="text-a11y-white font-semibold text-base mr-2">
           {currentLabel}
         </Text>
         <HighContrastBadge label="Zmień" variant="yellow" />

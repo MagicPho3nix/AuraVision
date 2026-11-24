@@ -5,6 +5,7 @@ export interface AccessiblePressableProps extends PressableProps {
   accessibilityLabel: string;
   accessibilityHint?: string;
   accessibilityRole?: AccessibilityRole;
+  accessibilityLiveRegion?: 'none' | 'polite' | 'assertive';
   minTouchTarget?: boolean;
   className?: string;
   children: React.ReactNode;
@@ -17,6 +18,7 @@ export const AccessiblePressable: React.FC<AccessiblePressableProps> = ({
   accessibilityLabel,
   accessibilityHint,
   accessibilityRole = 'button',
+  accessibilityLiveRegion,
   minTouchTarget = true,
   disabled = false,
   className = '',
@@ -32,6 +34,8 @@ export const AccessiblePressable: React.FC<AccessiblePressableProps> = ({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      aria-live={accessibilityLiveRegion === 'none' ? 'off' : accessibilityLiveRegion}
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       className={`${touchTargetClasses} ${stateClass} ${className}`.trim()}
