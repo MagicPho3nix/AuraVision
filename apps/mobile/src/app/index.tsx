@@ -16,6 +16,7 @@ export default function HomeScreen() {
     statusPromptText,
     isProcessing,
     isSpeaking,
+    isTorchOn,
     handleScreenTap,
     handleScreenLongPress,
     toggleMode,
@@ -32,6 +33,7 @@ export default function HomeScreen() {
       <CameraSurface
         ref={cameraRef}
         isActive={true}
+        enableTorch={isTorchOn}
         dimOverlayOpacity={0.3}
         onCameraReady={onCameraReady}
         onMountError={onMountError}

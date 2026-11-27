@@ -25,7 +25,7 @@ export function useAssistanceMachine() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const safetyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const { cameraRef, isCapturing, captureFrame, permission, requestPermission, onCameraReady, onMountError } =
+  const { cameraRef, isCapturing, isTorchOn, captureFrame, permission, requestPermission, onCameraReady, onMountError } =
     useCameraSnapshot();
   const { triggerCapture, triggerSuccess, triggerWarning, triggerError, triggerSelection, startAudioPulse, stopAudioPulse } =
     useHapticPulse();
@@ -96,7 +96,13 @@ export function useAssistanceMachine() {
     void startAudioPulse();
 
     try {
-      const captureResult = await captureFrame();
+      let captureResult = await captureFrame({ mode: modeRef.current });
+
+      // Jeśli kadr jest zbyt ciemny (zarówno dla tekstu, jak i przestrzeni),
+      // wykonaj automatyczną próbę ratunkową z doświetleniem latarką LED
+      if (!captureResult.success && captureResult.error.code === 'LOW_LIGHT') {
+        captureResult = await captureFrame({ mode: modeRef.current, forceTorch: true });
+      }
 
       if (!captureResult.success) {
         await stopAudioPulse();
@@ -214,6 +220,7 @@ export function useAssistanceMachine() {
     statusPromptText,
     isProcessing,
     isSpeaking: isSpeakingActive,
+    isTorchOn,
     handleScreenTap,
     handleScreenLongPress,
     toggleMode,

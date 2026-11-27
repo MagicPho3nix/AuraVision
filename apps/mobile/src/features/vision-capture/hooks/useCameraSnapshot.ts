@@ -12,6 +12,7 @@ export function useCameraSnapshot() {
   const [isCameraReady, setIsCameraReady] = useState<boolean>(false);
   const [permission, requestPermission] = useCameraPermissions();
   const [isCapturing, setIsCapturing] = useState<boolean>(false);
+  const [isTorchOn, setIsTorchOn] = useState<boolean>(false);
 
   const onCameraReady = useCallback(() => {
     isCameraReadyRef.current = true;
@@ -50,11 +51,21 @@ export function useCameraSnapshot() {
         };
       }
 
+      const shouldIlluminate = options?.forceTorch === true;
+
       setIsCapturing(true);
+      if (shouldIlluminate) {
+        setIsTorchOn(true);
+        // Czas na adaptację ekspozycji sensora i wyostrzenie AF przy włączonej diodzie LED w ciemności
+        await new Promise((resolve) => setTimeout(resolve, 750));
+      } else {
+        // Bufor stabilizacji drżenia dłoni po stuknięciu i wyostrzenia AF
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
 
       try {
         const photo = await cameraRef.current.takePictureAsync({
-          quality: 0.75,
+          quality: 0.95,
           shutterSound: false,
         });
 
@@ -81,6 +92,9 @@ export function useCameraSnapshot() {
           },
         };
       } finally {
+        if (shouldIlluminate) {
+          setIsTorchOn(false);
+        }
         setIsCapturing(false);
       }
     },
@@ -93,6 +107,7 @@ export function useCameraSnapshot() {
     requestPermission,
     isCapturing,
     isCameraReady,
+    isTorchOn,
     onCameraReady,
     onMountError,
     captureFrame,

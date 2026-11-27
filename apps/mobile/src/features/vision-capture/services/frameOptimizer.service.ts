@@ -30,7 +30,12 @@ export class FrameOptimizerService {
     let resizedUri: string | null = null;
 
     try {
-      const maxDim = options?.maxDimension ?? SYSTEM_CONSTANTS.MAX_FRAME_DIMENSION_PX;
+      const isText = options?.mode === 'text_detail';
+      const maxDim =
+        options?.maxDimension ??
+        (isText ? SYSTEM_CONSTANTS.MAX_TEXT_FRAME_DIMENSION_PX : SYSTEM_CONSTANTS.MAX_FRAME_DIMENSION_PX);
+      const compressQuality =
+        options?.quality ?? (isText ? 0.85 : SYSTEM_CONSTANTS.JPEG_COMPRESSION_QUALITY);
       const rawWidth = typeof photo.width === 'number' && !Number.isNaN(photo.width) ? photo.width : 0;
       const rawHeight = typeof photo.height === 'number' && !Number.isNaN(photo.height) ? photo.height : 0;
 
@@ -41,7 +46,7 @@ export class FrameOptimizerService {
             : { resize: { height: Math.min(rawHeight, maxDim) } }
           : { resize: { width: maxDim } };
 
-      // Równoległe generowanie miniaturki 32x32 do analizy oraz skompresowanego kadru 1024px
+      // Równoległe generowanie miniaturki 32x32 do analizy oraz skompresowanego kadru
       const [thumb, resized] = await Promise.all([
         manipulateAsync(
           photo.uri,
@@ -52,7 +57,7 @@ export class FrameOptimizerService {
           photo.uri,
           [resizeAction],
           {
-            compress: options?.quality ?? SYSTEM_CONSTANTS.JPEG_COMPRESSION_QUALITY,
+            compress: compressQuality,
             format: SaveFormat.JPEG,
             base64: true,
           }

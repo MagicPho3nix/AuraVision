@@ -40,4 +40,5 @@ export interface CaptureOptions {
   mode?: OperationalMode;
   quality?: number;          // Domyślnie 0.8
   maxDimension?: number;     // Domyślnie 1024 px
+  forceTorch?: boolean;      // Wymuszenie doświetlenia latarką LED
 }

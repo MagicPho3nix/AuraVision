@@ -4,6 +4,7 @@ import { CameraView } from 'expo-camera';
 
 export interface CameraSurfaceProps {
   isActive?: boolean;
+  enableTorch?: boolean;      // Sterowanie doświetleniem latarką LED
   dimOverlayOpacity?: number; // Stopień przyciemnienia tła dla zachowania kontrastu WCAG AAA (domyślnie 0.4)
   onCameraReady?: () => void;
   onMountError?: (error: { message: string }) => void;
@@ -14,7 +15,7 @@ export interface CameraSurfaceProps {
  * Zapewnia wyraźny, żywy podgląd w tle z delikatną nakładką kontrastową dla żółtego tekstu.
  */
 export const CameraSurface = forwardRef<CameraView, CameraSurfaceProps>(
-  ({ isActive = true, dimOverlayOpacity = 0.4, onCameraReady, onMountError }, ref) => {
+  ({ isActive = true, enableTorch = false, dimOverlayOpacity = 0.4, onCameraReady, onMountError }, ref) => {
     if (!isActive) {
       return null;
     }
@@ -33,6 +34,9 @@ export const CameraSurface = forwardRef<CameraView, CameraSurfaceProps>(
           ref={ref}
           facing="back"
           mode="picture"
+          autofocus="on"
+          flash="auto"
+          enableTorch={enableTorch}
           style={StyleSheet.absoluteFillObject}
           aria-hidden={true}
           accessibilityElementsHidden={true}

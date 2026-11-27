@@ -3,8 +3,8 @@
  */
 
 export const SYSTEM_CONSTANTS = {
-  /** Twardy timeout żądania sieciowego (zwiększony do 12s na czas testów z lokalną kartą GPU) */
-  LATENCY_TIMEOUT_MS: 12000,
+  /** Twardy timeout żądania sieciowego (zwiększony do 20s na czas testów z lokalną kartą GPU i modelem 7B) */
+  LATENCY_TIMEOUT_MS: 20000,
 
   /** Cel opóźnienia P90 całego potoku End-to-End */
   LATENCY_TARGET_E2E_MS: 2000,
@@ -28,8 +28,11 @@ export const SYSTEM_CONSTANTS = {
   /** Bufor ciszy wybudzający przetwornik DAC słuchawek Bluetooth */
   BLUETOOTH_SILENCE_BUFFER_MS: 80,
 
-  /** Maksymalny bok klatki JPEG przesyłanej do serwera vLLM */
+  /** Maksymalny bok klatki JPEG przesyłanej do serwera vLLM dla trybu przestrzennego */
   MAX_FRAME_DIMENSION_PX: 1024,
+
+  /** Maksymalny bok klatki dla trybu czytania tekstu i etykiet (zoptymalizowana rozdzielczość dla OCR) */
+  MAX_TEXT_FRAME_DIMENSION_PX: 1280,
 
   /** Kompresja JPEG klatki w RAM */
   JPEG_COMPRESSION_QUALITY: 0.75,
