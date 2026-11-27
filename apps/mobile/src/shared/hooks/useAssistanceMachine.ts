@@ -147,10 +147,8 @@ export function useAssistanceMachine() {
 
       setState('SPEAKING');
       const e2eDurationMs = Date.now() - tapStartTime;
-      await speak(response.narration, {
-        onDone: resetToIdle,
-        onStopped: resetToIdle,
-      });
+      const telemetryLine = formatPipelineTelemetry(captureResult.frame, e2eDurationMs);
+      setCustomFeedback(`${response.narration}\n\n[${telemetryLine}]`);
 
       const safetyTimeoutMs = Math.max(7000, response.narration.length * 100);
       safetyTimerRef.current = setTimeout(() => {
@@ -159,8 +157,10 @@ export function useAssistanceMachine() {
         }
       }, safetyTimeoutMs);
 
-      setCustomFeedback(formatPipelineTelemetry(captureResult.frame, e2eDurationMs));
-      setTimeout(() => setCustomFeedback(null), 4500);
+      await speak(response.narration, {
+        onDone: resetToIdle,
+        onStopped: resetToIdle,
+      });
     } catch (error) {
       await stopAudioPulse();
       const normalized = normalizeApiError(error);

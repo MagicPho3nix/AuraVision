@@ -98,8 +98,9 @@ class VLLMEngineClient:
         generation_ms = max(duration_ms - ttft_ms, 1)
         priority = "warning" if any(w in narration.lower() for w in WARNING_KEYWORDS) else "normal"
 
-        print(f"\n[AuraVision AI] Tryb: {request.mode.value} | Czas: {duration_ms}ms | Priorytet: {priority}")
-        print(f">> \"{narration}\"\n", flush=True)
+        # Architektura Zero-Knowledge: logujemy wyłącznie metryki telemetryczne
+        log_msg = f"[AuraVision Telemetry] Tryb: {request.mode.value} | Czas: {duration_ms}ms | Tokeny: {tokens_count} | Priorytet: {priority}"
+        print(log_msg, flush=True)
 
         return VisionDescribeResponse(
             narration=narration,
