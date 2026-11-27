@@ -6,6 +6,7 @@ from app.core.errors import ProblemDetailsException, TTS_FEEDBACK_MESSAGES
 from app.services.prompt_builder import prompt_builder
 from app.schemas.vision import (
     InferenceMetrics,
+    OperationalMode,
     VisionDescribeRequest,
     VisionDescribeResponse,
 )
@@ -39,11 +40,16 @@ class VLLMEngineClient:
         """Wysyła kadr i prompt do silnika vLLM, zwracając audiodeskrypcję i metryki."""
         start_time = time.perf_counter()
         endpoint_url = f"{self.base_url}/chat/completions"
+        max_tokens = (
+            settings.VLLM_TEXT_MAX_TOKENS
+            if request.mode == OperationalMode.text_detail
+            else settings.VLLM_MAX_TOKENS
+        )
 
         payload: dict[str, Any] = {
             "model": self.model_name,
             "messages": prompt_builder.build_chat_messages(request),
-            "max_tokens": settings.VLLM_MAX_TOKENS,
+            "max_tokens": max_tokens,
             "temperature": settings.VLLM_TEMPERATURE,
             "top_p": settings.VLLM_TOP_P,
             "stop": settings.VLLM_STOP_SEQUENCES,

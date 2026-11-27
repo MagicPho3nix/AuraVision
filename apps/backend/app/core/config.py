@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     VLLM_MODEL_NAME: str = "Qwen/Qwen2.5-VL-3B-Instruct"
     VLLM_TIMEOUT_SECONDS: float = 3.5
     VLLM_MAX_TOKENS: int = 60
+    VLLM_TEXT_MAX_TOKENS: int = 180
     VLLM_TEMPERATURE: float = 0.0
     VLLM_TOP_P: float = 0.9
     VLLM_STOP_SEQUENCES: list[str] = ["\n\n"]
