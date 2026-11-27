@@ -7,9 +7,6 @@ import { CameraSurface } from '@/features/vision-capture';
 import { useAssistanceMachine } from '@/shared/hooks';
 import { getTouchZoneHint } from '@/shared/types';
 
-/**
- * Główny ekran asystenta wizyjnego AuraVision (HomeScreen)
- */
 export default function HomeScreen() {
   const {
     mode,
@@ -29,7 +26,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-a11y-black" edges={['top', 'bottom', 'left', 'right']}>
-      {/* 1. Podgląd kamery w tle (ukryty przed TalkBack/VoiceOver) */}
+      {/* Podgląd z kamery w tle ukryty przed czytnikami ekranu */}
       <CameraSurface
         ref={cameraRef}
         isActive={true}
@@ -40,14 +37,14 @@ export default function HomeScreen() {
       />
 
       <View className="flex-1 justify-between">
-        {/* 2. Nagłówek przełączania trybów asystenta */}
+        {/* Wybór trybu asystenta */}
         <ModeSelector
           mode={mode}
           onToggleMode={toggleMode}
           disabled={isProcessing}
         />
 
-        {/* 3. Pełnoekranowa strefa dotykowa (Single-Surface Hitbox) */}
+        {/* Główna strefa dotykowa */}
         <FullScreenTouchZone
           label={`AuraVision. ${statusPromptText}`}
           hint={touchZoneHint}

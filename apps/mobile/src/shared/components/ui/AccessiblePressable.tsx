@@ -11,9 +11,6 @@ export interface AccessiblePressableProps extends PressableProps {
   children: React.ReactNode;
 }
 
-/**
- * Bazowy komponent dotykowy spełniający wymóg WCAG 2.2 AAA (min. 48x48 dp)
- */
 export const AccessiblePressable: React.FC<AccessiblePressableProps> = ({
   accessibilityLabel,
   accessibilityHint,

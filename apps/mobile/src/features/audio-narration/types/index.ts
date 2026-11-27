@@ -1,6 +1,5 @@
 /**
- * Typy i kontrakty dla modułu audio-narration (TTS, kolejka mowy, Audio Focus)
- * Zgodne ze specyfikacją REQ-FEAT-003, REQ-FEAT-006, REQ-FEAT-008
+ * Typy i interfejsy dla modułu syntezy mowy, kolejki odtwarzania oraz zarządzania fokusem audio.
  */
 
 export type TtsPriority = 'normal' | 'urgent';

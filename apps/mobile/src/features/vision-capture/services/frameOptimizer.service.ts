@@ -10,6 +10,7 @@ import {
   CameraCaptureResponse,
   CaptureOptions,
   FrameCaptureResult,
+  createCaptureError,
 } from '../types';
 import { luminanceFilterService, LuminanceFilterService } from './luminanceFilter.service';
 
@@ -74,26 +75,20 @@ export class FrameOptimizerService {
         analyzedLuminance = lumResult.averageLuminance;
 
         if (lumResult.isLowLight) {
-          return {
-            success: false,
-            error: {
-              code: 'LOW_LIGHT',
-              message: `Frame rejected: Luminance (${lumResult.averageLuminance}) below threshold.`,
-              userFeedbackPl: LuminanceFilterService.LOW_LIGHT_FEEDBACK_PL,
-            },
-          };
+          return createCaptureError(
+            'LOW_LIGHT',
+            `Frame rejected: Luminance (${lumResult.averageLuminance}) below threshold.`,
+            LuminanceFilterService.LOW_LIGHT_FEEDBACK_PL
+          );
         }
       }
 
       if (!resized.base64) {
-        return {
-          success: false,
-          error: {
-            code: 'CAPTURE_FAILED',
-            message: 'Failed to generate optimized base64 payload.',
-            userFeedbackPl: 'Błąd podczas przetwarzania obrazu. Spróbuj ponownie.',
-          },
-        };
+        return createCaptureError(
+          'CAPTURE_FAILED',
+          'Failed to generate optimized base64 payload.',
+          'Błąd podczas przetwarzania obrazu. Spróbuj ponownie.'
+        );
       }
 
       const cleanBase64 = this.cleanBase64Prefix(resized.base64);
@@ -112,16 +107,13 @@ export class FrameOptimizerService {
       return { success: true, frame };
     } catch (err: unknown) {
       const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-      return {
-        success: false,
-        error: {
-          code: 'CAPTURE_FAILED',
-          message,
-          userFeedbackPl: 'Wystąpił błąd podczas próby wykonania zdjęcia. Spróbuj ponownie.',
-        },
-      };
+      return createCaptureError(
+        'CAPTURE_FAILED',
+        message,
+        'Wystąpił błąd podczas próby wykonania zdjęcia. Spróbuj ponownie.'
+      );
     } finally {
-      // 3. Natychmiastowe usunięcie plików tymczasowych z pamięci masowej
+      // Usunięcie plików tymczasowych z pamięci masowej
       await this.cleanupTempFiles([photo.uri, thumbUri, resizedUri]);
     }
   }

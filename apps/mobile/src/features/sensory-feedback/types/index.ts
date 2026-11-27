@@ -1,6 +1,5 @@
 /**
- * Typy i kontrakty dla modułu sensory-feedback (haptyka i puls audio)
- * Zgodne ze specyfikacją REQ-FEAT-002 i architekturą AuraVision
+ * Typy danych i interfejsy dla modułu informacji zwrotnej (haptyka i dźwięki pomocnicze).
  */
 
 export type HapticPattern = 'capture' | 'success' | 'warning' | 'error' | 'selection';

@@ -25,7 +25,6 @@ class ProblemDetailsException(Exception):
         super().__init__(detail)
 
 
-# Komunikaty głosowe (TTS) dla asystenta mowy
 TTS_FEEDBACK_MESSAGES = {
     "LOW_LIGHT": "Obraz jest zbyt ciemny lub obiektyw jest zasłonięty. Upewnij się, że aparat nie jest zakryty.",
     "NETWORK_TIMEOUT": "Przekroczono limit czasu oczekiwania na odpowiedź sztucznej inteligencji. Spróbuj ponownie.",

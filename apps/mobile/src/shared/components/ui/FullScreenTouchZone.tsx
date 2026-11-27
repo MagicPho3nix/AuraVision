@@ -9,9 +9,6 @@ export interface FullScreenTouchZoneProps extends Omit<PressableProps, 'children
   isProcessing?: boolean;
 }
 
-/**
- * Pełnoekranowa strefa dotykowa (Single-Surface Hitbox) WCAG 2.2 AAA
- */
 export const FullScreenTouchZone: React.FC<FullScreenTouchZoneProps> = ({
   label,
   hint,

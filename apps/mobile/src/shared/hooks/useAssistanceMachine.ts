@@ -1,14 +1,12 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
-import { Platform } from 'react-native';
 import {
   AssistanceState,
-  ClientTelemetry,
   OperationalMode,
   STATE_PROMPT_TEXTS,
   getNextOperationalMode,
   formatPipelineTelemetry,
 } from '../types';
-import { normalizeApiError } from '../utils';
+import { normalizeApiError, createClientTelemetry } from '../utils';
 import { useCameraSnapshot, uploadFrame } from '@/features/vision-capture';
 import { useHapticPulse } from '@/features/sensory-feedback';
 import { useSpeechQueue, TTS_MESSAGES } from '@/features/audio-narration';
@@ -62,7 +60,7 @@ export function useAssistanceMachine() {
   const handleScreenTap = useCallback(async (): Promise<void> => {
     const tapStartTime = Date.now();
 
-    // 1. Natychmiastowe wyciszenie mowy gestem tap-to-mute lub anulowanie trwającego zapytania
+    // Wyciszenie mowy lub anulowanie trwającego zapytania kolejnym tapnięciem
     if (
       isSpeakingActive ||
       isProcessing ||
@@ -119,16 +117,10 @@ export function useAssistanceMachine() {
         return;
       }
 
-      // Faza transmisji i inferencji AI
       setState('TRANSMITTING');
       abortControllerRef.current = new AbortController();
 
-      const telemetry: ClientTelemetry = {
-        capture_duration_ms: captureResult.frame.durationMs,
-        device_model: Platform.select({ ios: 'Apple Device', android: 'Android Device', default: 'Mobile Device' }),
-        os_version: `${Platform.OS} ${Platform.Version}`,
-        network_type: 'wifi',
-      };
+      const telemetry = createClientTelemetry(captureResult.frame.durationMs);
 
       const response = await uploadFrame({
         imageData: captureResult.frame.base64,

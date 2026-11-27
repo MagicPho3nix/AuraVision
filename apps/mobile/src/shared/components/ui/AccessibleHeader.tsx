@@ -11,9 +11,6 @@ export interface AccessibleHeaderProps {
   className?: string;
 }
 
-/**
- * Reużywalny pasek nagłówka o wysokim kontraście WCAG 2.2 AAA (min. 48 dp)
- */
 export const AccessibleHeader: React.FC<AccessibleHeaderProps> = ({
   accessibilityLabel,
   accessibilityHint,

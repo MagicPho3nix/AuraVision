@@ -4,16 +4,12 @@ import { CameraView } from 'expo-camera';
 
 export interface CameraSurfaceProps {
   isActive?: boolean;
-  enableTorch?: boolean;      // Sterowanie doświetleniem latarką LED
-  dimOverlayOpacity?: number; // Stopień przyciemnienia tła dla zachowania kontrastu WCAG AAA (domyślnie 0.4)
+  enableTorch?: boolean;
+  dimOverlayOpacity?: number;
   onCameraReady?: () => void;
   onMountError?: (error: { message: string }) => void;
 }
 
-/**
- * Podgląd kamery aparatu ukryty przed drzewem dostępności TalkBack / VoiceOver
- * Zapewnia wyraźny, żywy podgląd w tle z delikatną nakładką kontrastową dla żółtego tekstu.
- */
 export const CameraSurface = forwardRef<CameraView, CameraSurfaceProps>(
   ({ isActive = true, enableTorch = false, dimOverlayOpacity = 0.4, onCameraReady, onMountError }, ref) => {
     if (!isActive) {
@@ -29,7 +25,6 @@ export const CameraSurface = forwardRef<CameraView, CameraSurfaceProps>(
         importantForAccessibility="no-hide-descendants"
         className="overflow-hidden bg-a11y-black"
       >
-        {/* 1. Żywy, pełnoekranowy podgląd kamery bez sztucznego przyciemniania modułu */}
         <CameraView
           ref={ref}
           facing="back"
@@ -45,7 +40,6 @@ export const CameraSurface = forwardRef<CameraView, CameraSurfaceProps>(
           onMountError={onMountError}
         />
 
-        {/* 2. Dedykowana nakładka kontrastowa WCAG AAA dla zapewnienia czytelności żółtego tekstu */}
         <View
           style={[
             StyleSheet.absoluteFillObject,

@@ -27,7 +27,6 @@ app = FastAPI(
     redoc_url="/redoc" if settings.DEBUG else None,
 )
 
-# Rejestracja middleware w kolejności przetwarzania żądań
 app.add_middleware(TelemetryMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RateLimitMiddleware)
@@ -39,11 +38,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Rejestracja obsługi błędów RFC 7807
 app.add_exception_handler(ProblemDetailsException, problem_details_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
-# Rejestracja endpointów API v1
 app.include_router(api_v1_router, prefix=settings.API_V1_PREFIX)
 
 

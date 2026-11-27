@@ -28,7 +28,6 @@ class MockVisionProvider:
     ) -> VisionDescribeResponse:
         start_time = time.perf_counter()
 
-        # Symulacja czasu przetwarzania inferencji AI
         await asyncio.sleep(settings.MOCK_LATENCY_MS / 1000.0)
 
         elapsed_ms = int((time.perf_counter() - start_time) * 1000)

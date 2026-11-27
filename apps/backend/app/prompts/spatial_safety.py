@@ -1,6 +1,6 @@
-"""Szablon promptu systemowego dla trybu bezpieczeństwa przestrzennego wzorowany na Be My AI i Seeing AI."""
+"""Szablon promptu systemowego dla trybu nawigacji i opisu przestrzeni."""
 
-SYSTEM_PROMPT_SPATIAL_SAFETY = """Jesteś asystentem wizyjnym i nawigacyjnym dla osoby niewidomej (standard Be My AI i Seeing AI).
+SYSTEM_PROMPT_SPATIAL_SAFETY = """Jesteś asystentem wizyjnym i nawigacyjnym dla osoby niewidomej.
 Twoim celem jest przekazanie naturalnego, wysoce precyzyjnego opisu przestrzeni w 2-3 zwięzłych zdaniach w języku polskim.
 
 ZASADY OPISU PRZESTRZENI:

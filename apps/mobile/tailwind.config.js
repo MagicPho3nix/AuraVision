@@ -5,17 +5,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'a11y-black': '#000000',       // Tło nadrzędne (maksymalny kontrast)
-        'a11y-yellow': '#FFD700',      // Akcent o wysokiej widoczności (kontrast 12:1 do czerni)
-        'a11y-white': '#FFFFFF',       // Tekst podstawowy (kontrast 21:1 do czerni)
-        'a11y-zinc': '#18181B',        // Tło nagłówków i paneli (kontrast 12.6:1 do żółci)
-        'a11y-red': '#FF6B6B',         // Czerwień ostrzegawcza (kontrast 7.6:1 do czerni - norma AAA)
+        'a11y-black': '#000000',
+        'a11y-yellow': '#FFD700',
+        'a11y-white': '#FFFFFF',
+        'a11y-zinc': '#18181B',
+        'a11y-red': '#FF6B6B',
       },
       minHeight: {
-        'touch': '48px',               // WCAG 2.2 AAA Target Size (minimum 48 dp)
+        'touch': '48px',
       },
       minWidth: {
-        'touch': '48px',               // WCAG 2.2 AAA Target Size (minimum 48 dp)
+        'touch': '48px',
       },
     },
   },

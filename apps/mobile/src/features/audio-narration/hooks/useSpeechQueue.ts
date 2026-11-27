@@ -10,9 +10,6 @@ export function useSpeechQueue() {
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [lastSpokenText, setLastSpokenText] = useState<string | null>(null);
 
-  /**
-   * Wypowiada zadany tekst przez natywny silnik TTS (pl-PL)
-   */
   const speak = useCallback(
     async (text: string, options?: Partial<TtsEngineOptions>): Promise<void> => {
       setLastSpokenText(text);
@@ -45,22 +42,15 @@ export function useSpeechQueue() {
     []
   );
 
-  /**
-   * Natychmiast przerywa mowę (np. przy dotknięciu ekranu lub geście Magic Tap)
-   */
   const stop = useCallback(async (): Promise<void> => {
     setIsSpeaking(false);
     await ttsEngineService.stop();
   }, []);
 
-  /**
-   * Powtarza ostatnią audiodeskrypcję z pamięci RAM bez ponownego zdjęcia
-   */
   const repeatLast = useCallback(async (): Promise<boolean> => {
     return ttsEngineService.repeatLast();
   }, []);
 
-  // Automatyczne zatrzymanie syntezy przy odmontowaniu widoku
   useEffect(() => {
     return () => {
       ttsEngineService.stop();

@@ -24,7 +24,6 @@ class HttpClient {
       controller.abort();
     }, timeoutMs);
 
-    // Połączenie z zewnętrznym sygnałem anulowania
     if (options.signal) {
       options.signal.addEventListener('abort', () => controller.abort(), { once: true });
     }

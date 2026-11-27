@@ -1,35 +1,24 @@
-/**
- * Globalne definicje stanów asystenta wizyjnego i modeli telemetrycznych
- * Zgodne ze specyfikacją AuraVision i architekturą SDD
- */
-
 export type OperationalMode = 'spatial_safety' | 'text_detail';
 
 export type AssistanceState =
-  | 'IDLE'          // Oczekiwanie na dotknięcie użytkownika
-  | 'CAPTURING'     // Przechwytywanie klatki w pamięci RAM i analiza luminancji
-  | 'TRANSMITTING'  // Przesyłanie payloadu do backendu AI i oczekiwanie na inferencję
-  | 'SPEAKING'      // Odtwarzanie audiodeskrypcji przez natywny silnik TTS
-  | 'ERROR';        // Stan deterministycznego komunikatu błędu
+  | 'IDLE'
+  | 'CAPTURING'
+  | 'TRANSMITTING'
+  | 'SPEAKING'
+  | 'ERROR';
 
 export interface ClientTelemetry {
-  capture_duration_ms: number;     // Czas od tapnięcia do klatki w RAM (<= 120 ms)
-  device_model: string;            // np. "Pixel 8", "iPhone 15 Pro"
-  os_version: string;              // Wersja systemu operacyjnego
+  capture_duration_ms: number;
+  device_model: string;
+  os_version: string;
   network_type: 'wifi' | 'cellular' | 'unknown';
 }
 
-/**
- * Czytelne dla użytkownika polskie etykiety trybów pracy (WCAG 2.2 AAA)
- */
 export const OPERATIONAL_MODE_LABELS: Record<OperationalMode, string> = {
   spatial_safety: 'Bezpieczeństwo Przestrzenne',
   text_detail: 'Czytanie i Detale',
 };
 
-/**
- * Deterministyczne teksty statusowe dla osób słabowidzących (żółty tekst o wysokim kontraście)
- */
 export const STATE_PROMPT_TEXTS: Record<AssistanceState, Record<OperationalMode, string>> = {
   IDLE: {
     spatial_safety: 'Dotknij ekranu, aby zbadać otoczenie',

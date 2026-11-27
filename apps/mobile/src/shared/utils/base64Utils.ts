@@ -1,7 +1,3 @@
-/**
- * Narzędzia do bezplikowego przetwarzania buforów Base64 w pamięci RAM.
- */
-
 export function cleanBase64Prefix(base64: string): string {
   const commaIndex = base64.indexOf(',');
   return commaIndex !== -1 && base64.startsWith('data:')

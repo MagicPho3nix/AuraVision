@@ -13,9 +13,6 @@ const BADGE_VARIANTS = {
   white: { container: 'border-a11y-white', text: 'text-a11y-white' },
 };
 
-/**
- * Reużywalny wskaźnik o wysokim kontraście (WCAG 2.2 AAA)
- */
 export const HighContrastBadge: React.FC<HighContrastBadgeProps> = ({
   label,
   variant = 'yellow',

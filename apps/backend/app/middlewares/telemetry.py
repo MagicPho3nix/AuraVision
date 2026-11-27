@@ -18,7 +18,6 @@ class TelemetryMiddleware(BaseHTTPMiddleware):
 
         timing_entries = [f"total;dur={total_duration_ms:.1f};desc=\"Total ASGI Duration\""]
 
-        # Dołączenie szczegółowych metryk inferencji vLLM jeśli zostały zarejestrowane
         vllm_ttft = getattr(request.state, "vllm_ttft_ms", None)
         vllm_gen = getattr(request.state, "vllm_generation_ms", None)
         if vllm_ttft is not None:

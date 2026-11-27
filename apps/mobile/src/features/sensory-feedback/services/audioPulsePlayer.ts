@@ -3,8 +3,7 @@ import { SYSTEM_CONSTANTS } from '@/config';
 import { IAudioPulsePlayer } from '../types';
 
 /**
- * Serwis generujący dyskretny powtarzalny impuls dźwiękowy co 600 ms
- * w trakcie trwania analizy AI i oczekiwania sieciowego (REQ-FEAT-002)
+ * Odtwarzacz cyklicznego impulsu dźwiękowego informującego o trwającej analizie kadru.
  */
 export class AudioPulsePlayer implements IAudioPulsePlayer {
   private sound: Audio.Sound | null = null;
@@ -14,9 +13,6 @@ export class AudioPulsePlayer implements IAudioPulsePlayer {
   private sessionCounter: number = 0;
   private readonly intervalMs: number = SYSTEM_CONSTANTS.AUDIO_PULSE_INTERVAL_MS;
 
-  /**
-   * Zapewnia zainicjalizowanie i załadowanie dźwięku pulsu do pamięci
-   */
   private async ensureSoundLoaded(): Promise<Audio.Sound | null> {
     if (this.sound) {
       return this.sound;
@@ -27,7 +23,7 @@ export class AudioPulsePlayer implements IAudioPulsePlayer {
 
     try {
       this.isInitializing = true;
-      // Konfiguracja trybu audio: Audio Ducking (-12 dB) oraz odtwarzanie w trybie cichym
+      // Konfiguracja sesji audio: wyciszanie aplikacji trzecich i odtwarzanie w trybie cichym
       await Audio.setAudioModeAsync({
         playsInSilentModeIOS: true,
         shouldDuckAndroid: true,
@@ -56,10 +52,6 @@ export class AudioPulsePlayer implements IAudioPulsePlayer {
     }
   }
 
-  /**
-   * Uruchamia powtarzalny puls audio co 600 ms
-   * Zabezpieczony identyfikatorem sesji przed wyścigami asynchronicznymi
-   */
   public async start(): Promise<void> {
     if (this.isPulsing) {
       return;
@@ -68,21 +60,16 @@ export class AudioPulsePlayer implements IAudioPulsePlayer {
     const currentSession = ++this.sessionCounter;
 
     const sound = await this.ensureSoundLoaded();
-    // Jeśli w trakcie ładowania dźwięku nastąpiło zatrzymanie (np. szybki kadr)
     if (!this.isPulsing || currentSession !== this.sessionCounter) {
       return;
     }
 
-    // Odtwórz pierwszy impuls oczekiwania
     if (sound) {
       try {
         await sound.replayAsync();
-      } catch {
-        // Bezgłośny fallback
-      }
+      } catch {}
     }
 
-    // Uruchom powtarzalny cykl co 600 ms
     this.intervalTimer = setInterval(async () => {
       if (!this.isPulsing || currentSession !== this.sessionCounter || !this.sound) {
         this.clearTimer();
@@ -90,15 +77,10 @@ export class AudioPulsePlayer implements IAudioPulsePlayer {
       }
       try {
         await this.sound.replayAsync();
-      } catch {
-        // Bezgłośny fallback
-      }
+      } catch {}
     }, this.intervalMs);
   }
 
-  /**
-   * Natychmiast zatrzymuje puls audio, wygasza dźwięk i unieważnia aktywną sesję
-   */
   public async stop(): Promise<void> {
     this.isPulsing = false;
     this.sessionCounter++;
@@ -107,30 +89,20 @@ export class AudioPulsePlayer implements IAudioPulsePlayer {
     if (this.sound) {
       try {
         await this.sound.stopAsync();
-      } catch {
-        // Ignorujemy błędy zatrzymania
-      }
+      } catch {}
     }
   }
 
-  /**
-   * Zwraca informację, czy puls audio jest aktualnie aktywny
-   */
   public isPlaying(): boolean {
     return this.isPulsing;
   }
 
-  /**
-   * Zwalnia zasoby audio przy niszczeniu modułu
-   */
   public async dispose(): Promise<void> {
     await this.stop();
     if (this.sound) {
       try {
         await this.sound.unloadAsync();
-      } catch {
-        // Ignorujemy błędy zwalniania
-      }
+      } catch {}
       this.sound = null;
     }
   }

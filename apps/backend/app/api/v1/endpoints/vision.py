@@ -48,7 +48,6 @@ async def describe_scene(
 
     response = await model_router.describe(request)
 
-    # Przekazanie metryk inferencji do nagłówka Server-Timing
     http_request.state.vllm_ttft_ms = response.metrics.vllm_ttft_ms
     http_request.state.vllm_generation_ms = response.metrics.vllm_generation_ms
 

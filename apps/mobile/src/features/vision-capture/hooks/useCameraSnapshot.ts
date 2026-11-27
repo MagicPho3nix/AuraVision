@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { CameraCaptureResponse, CaptureOptions } from '../types';
+import { CameraCaptureResponse, CaptureOptions, createCaptureError } from '../types';
 import { frameOptimizerService } from '../services/frameOptimizer.service';
 
 /**
@@ -28,27 +28,20 @@ export function useCameraSnapshot() {
       if (!permission?.granted) {
         const result = await requestPermission();
         if (!result.granted) {
-          return {
-            success: false,
-            error: {
-              code: 'PERMISSION_DENIED',
-              message: 'Brak uprawnień do korzystania z aparatu.',
-              userFeedbackPl:
-                'Brak uprawnień do korzystania z aparatu. Zezwól na dostęp do kamery w ustawieniach telefonu.',
-            },
-          };
+          return createCaptureError(
+            'PERMISSION_DENIED',
+            'Brak uprawnień do korzystania z aparatu.',
+            'Brak uprawnień do korzystania z aparatu. Zezwól na dostęp do kamery w ustawieniach telefonu.'
+          );
         }
       }
 
       if (!cameraRef.current) {
-        return {
-          success: false,
-          error: {
-            code: 'CAMERA_NOT_READY',
-            message: 'CameraView nie jest jeszcze gotowy.',
-            userFeedbackPl: 'Kamera nie jest jeszcze gotowa. Spróbuj ponownie za chwilę.',
-          },
-        };
+        return createCaptureError(
+          'CAMERA_NOT_READY',
+          'CameraView nie jest jeszcze gotowy.',
+          'Kamera nie jest jeszcze gotowa. Spróbuj ponownie za chwilę.'
+        );
       }
 
       const shouldIlluminate = options?.forceTorch === true;
@@ -56,10 +49,10 @@ export function useCameraSnapshot() {
       setIsCapturing(true);
       if (shouldIlluminate) {
         setIsTorchOn(true);
-        // Czas na adaptację ekspozycji sensora i wyostrzenie AF przy włączonej diodzie LED w ciemności
+        // Czas na adaptację ekspozycji sensora i ustabilizowanie autofokusa po włączeniu latarki
         await new Promise((resolve) => setTimeout(resolve, 750));
       } else {
-        // Bufor stabilizacji drżenia dłoni po stuknięciu i wyostrzenia AF
+        // Krótka pauza na ustabilizowanie drżenia telefonu po dotknięciu ekranu
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
 
@@ -70,27 +63,21 @@ export function useCameraSnapshot() {
         });
 
         if (!photo?.uri) {
-          return {
-            success: false,
-            error: {
-              code: 'CAPTURE_FAILED',
-              message: 'Moduł kamery zwrócił pusty identyfikator URI.',
-              userFeedbackPl: 'Nie udało się przechwycić obrazu. Spróbuj ponownie.',
-            },
-          };
+          return createCaptureError(
+            'CAPTURE_FAILED',
+            'Moduł kamery zwrócił pusty identyfikator URI.',
+            'Nie udało się przechwycić obrazu. Spróbuj ponownie.'
+          );
         }
 
         return await frameOptimizerService.processFrameSnapshot(photo, options);
       } catch (err: unknown) {
         const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-        return {
-          success: false,
-          error: {
-            code: 'CAPTURE_FAILED',
-            message,
-            userFeedbackPl: 'Wystąpił błąd podczas próby wykonania zdjęcia. Spróbuj ponownie.',
-          },
-        };
+        return createCaptureError(
+          'CAPTURE_FAILED',
+          message,
+          'Wystąpił błąd podczas próby wykonania zdjęcia. Spróbuj ponownie.'
+        );
       } finally {
         if (shouldIlluminate) {
           setIsTorchOn(false);

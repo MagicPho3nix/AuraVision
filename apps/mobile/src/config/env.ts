@@ -15,7 +15,7 @@ const resolveBaseUrl = (): string => {
     }
   }
 
-  // Android emulator
+  // Emulator systemu Android
   if (__DEV__ && Platform.OS === 'android') {
     return 'http://10.0.2.2:8000';
   }

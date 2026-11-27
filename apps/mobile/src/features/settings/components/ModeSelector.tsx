@@ -13,9 +13,6 @@ interface ModeSelectorProps {
   disabled?: boolean;
 }
 
-/**
- * Pasek wyboru trybu asysty (WCAG 2.2 AAA, wysoki kontrast, min. 48 dp)
- */
 export const ModeSelector: React.FC<ModeSelectorProps> = ({
   mode,
   onToggleMode,
