@@ -16,26 +16,31 @@ export function useSpeechQueue() {
   const speak = useCallback(
     async (text: string, options?: Partial<TtsEngineOptions>): Promise<void> => {
       setLastSpokenText(text);
+      setIsSpeaking(true);
 
-      await ttsEngineService.speak(text, {
-        ...options,
-        onStart: () => {
-          setIsSpeaking(true);
-          options?.onStart?.();
-        },
-        onDone: () => {
-          setIsSpeaking(false);
-          options?.onDone?.();
-        },
-        onStopped: () => {
-          setIsSpeaking(false);
-          options?.onStopped?.();
-        },
-        onError: (err) => {
-          setIsSpeaking(false);
-          options?.onError?.(err);
-        },
-      });
+      try {
+        await ttsEngineService.speak(text, {
+          ...options,
+          onStart: () => {
+            setIsSpeaking(true);
+            options?.onStart?.();
+          },
+          onDone: () => {
+            setIsSpeaking(false);
+            options?.onDone?.();
+          },
+          onStopped: () => {
+            setIsSpeaking(false);
+            options?.onStopped?.();
+          },
+          onError: (err) => {
+            setIsSpeaking(false);
+            options?.onError?.(err);
+          },
+        });
+      } catch {
+        setIsSpeaking(false);
+      }
     },
     []
   );

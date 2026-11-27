@@ -64,6 +64,7 @@ export class TtsEngineService implements ITtsEngine {
 
     const currentSession = ++this.sessionCounter;
     this.lastSpokenText = text;
+    this.isSpeakingInternal = true;
 
     // 2. Pozyskanie Audio Focus (Audio Ducking -12 dB dla TalkBack / VoiceOver)
     await audioFocusManager.acquireFocus();

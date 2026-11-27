@@ -23,6 +23,7 @@ export function useAssistanceMachine() {
   const modeRef = useRef<OperationalMode>('spatial_safety');
   modeRef.current = mode;
   const abortControllerRef = useRef<AbortController | null>(null);
+  const safetyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const { cameraRef, isCapturing, captureFrame, permission, requestPermission, onCameraReady, onMountError } =
     useCameraSnapshot();
@@ -30,6 +31,7 @@ export function useAssistanceMachine() {
     useHapticPulse();
   const { speak, stop: stopSpeech, repeatLast, isSpeaking } = useSpeechQueue();
 
+  const isSpeakingActive = state === 'SPEAKING' || isSpeaking;
   const isProcessing = state === 'CAPTURING' || state === 'TRANSMITTING' || isCapturing;
   const statusPromptText = customFeedback ?? STATE_PROMPT_TEXTS[state][mode];
 
@@ -49,6 +51,10 @@ export function useAssistanceMachine() {
   const setMode = useCallback((newMode: OperationalMode) => changeMode(newMode), [changeMode]);
 
   const resetToIdle = useCallback(() => {
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     setState('IDLE');
     setCustomFeedback(null);
   }, []);
@@ -57,7 +63,13 @@ export function useAssistanceMachine() {
     const tapStartTime = Date.now();
 
     // 1. Natychmiastowe wyciszenie mowy gestem tap-to-mute lub anulowanie trwającego zapytania
-    if (isSpeaking || isProcessing) {
+    if (
+      isSpeakingActive ||
+      isProcessing ||
+      stateRef.current === 'SPEAKING' ||
+      stateRef.current === 'CAPTURING' ||
+      stateRef.current === 'TRANSMITTING'
+    ) {
       abortControllerRef.current?.abort();
       await stopSpeech();
       await stopAudioPulse();
@@ -134,6 +146,13 @@ export function useAssistanceMachine() {
         onStopped: resetToIdle,
       });
 
+      const safetyTimeoutMs = Math.max(7000, response.narration.length * 100);
+      safetyTimerRef.current = setTimeout(() => {
+        if (stateRef.current === 'SPEAKING') {
+          resetToIdle();
+        }
+      }, safetyTimeoutMs);
+
       setCustomFeedback(formatPipelineTelemetry(captureResult.frame, e2eDurationMs));
       setTimeout(() => setCustomFeedback(null), 4500);
     } catch (error) {
@@ -152,7 +171,7 @@ export function useAssistanceMachine() {
       setTimeout(resetToIdle, 5000);
     }
   }, [
-    isSpeaking,
+    isSpeakingActive,
     isProcessing,
     permission,
     requestPermission,
@@ -180,6 +199,9 @@ export function useAssistanceMachine() {
 
   useEffect(() => {
     return () => {
+      if (safetyTimerRef.current) {
+        clearTimeout(safetyTimerRef.current);
+      }
       abortControllerRef.current?.abort();
       stopAudioPulse();
       stopSpeech();
@@ -191,7 +213,7 @@ export function useAssistanceMachine() {
     mode,
     statusPromptText,
     isProcessing,
-    isSpeaking,
+    isSpeaking: isSpeakingActive,
     handleScreenTap,
     handleScreenLongPress,
     toggleMode,

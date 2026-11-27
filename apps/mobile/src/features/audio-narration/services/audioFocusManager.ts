@@ -6,6 +6,7 @@ import { IAudioFocusManager } from '../types';
  * Realizuje wymóg REQ-FEAT-006: Audio Ducking (-12 dB) względem czytników TalkBack / VoiceOver
  */
 export class AudioFocusManager implements IAudioFocusManager {
+  public static readonly DUCKING_ATTENUATION_DB: number = -12;
   private isConfigured: boolean = false;
 
   public hasFocus(): boolean {
@@ -13,8 +14,7 @@ export class AudioFocusManager implements IAudioFocusManager {
   }
 
   /**
-   * Pozyskuje Audio Focus i aktywuje tryb Audio Ducking
-   * Obniża głośność innych aplikacji (oraz TalkBack/VoiceOver) o 12 dB na czas mowy
+   * Pozyskuje Audio Focus i aktywuje tryb Audio Ducking (-12 dB)
    */
   public async acquireFocus(): Promise<void> {
     try {
@@ -34,7 +34,6 @@ export class AudioFocusManager implements IAudioFocusManager {
    */
   public async releaseFocus(): Promise<void> {
     try {
-      // Pozostawiamy tryb domyślny
       this.isConfigured = false;
     } catch (err) {
       console.warn('[AudioFocusManager] Błąd podczas zwalniania Audio Focus:', err);

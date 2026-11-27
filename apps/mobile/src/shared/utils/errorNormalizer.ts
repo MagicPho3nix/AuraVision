@@ -10,8 +10,14 @@ export interface NormalizedError {
   technicalMessage: string;
 }
 
+export const NETWORK_DISCONNECTED_FEEDBACK_PL =
+  'Nie udało się połączyć z serwerem asystenta. Sprawdź połączenie sieciowe i spróbuj ponownie.';
+
+export const RATE_LIMIT_FEEDBACK_PL =
+  'Wysyłasz zapytania zbyt szybko. Odczekaj chwilę przed kolejną próbą.';
+
 export function normalizeApiError(error: unknown, isTimeoutTriggered = false): NormalizedError {
-  // Odpowiedź RFC 7807 zwrócona przez bramkę backendową
+  // 1. Jawna odpowiedź RFC 7807 zwrócona przez backend
   if (typeof error === 'object' && error !== null && 'tts_feedback_pl' in error) {
     const rfc = error as Rfc7807ProblemDetails;
     return {
@@ -24,12 +30,9 @@ export function normalizeApiError(error: unknown, isTimeoutTriggered = false): N
     };
   }
 
-  // Przerwanie zapytania przez AbortController lub timeout
-  const isTimeout =
-    isTimeoutTriggered ||
-    (error instanceof Error &&
-      (error.name === 'TimeoutError' || error.message.toLowerCase().includes('timed out')));
-
+  // 2. Timeout lub przerwanie AbortController
+  const isTimeout = isTimeoutTriggered || (error instanceof Error &&
+    (error.name === 'TimeoutError' || error.message.toLowerCase().includes('timed out') || error.message.includes('ETIMEDOUT')));
   if (isTimeout) {
     return {
       code: 'NETWORK_TIMEOUT',
@@ -52,33 +55,24 @@ export function normalizeApiError(error: unknown, isTimeoutTriggered = false): N
     };
   }
 
-  // Brak połączenia sieciowego lub odcięcie serwera
-  const message = error instanceof Error ? error.message : String(error);
-  const isNetworkFailure =
-    message.includes('Network request failed') ||
-    message.includes('Failed to fetch') ||
-    message.includes('fetch failed') ||
-    message.includes('ECONNREFUSED') ||
-    message.includes('ENOTFOUND') ||
-    message.includes('NetworkError');
-
-  if (isNetworkFailure) {
-    return {
-      code: 'NETWORK_DISCONNECTED',
-      status: 0,
-      ttsFeedbackPl: 'Nie udało się połączyć z serwerem asystenta. Sprawdź połączenie sieciowe i spróbuj ponownie.',
-      isTimeout: false,
-      isAborted: false,
-      technicalMessage: message,
-    };
+  // 3. Statusy HTTP (429, 502, 503) bez pełnego RFC 7807
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    const status = Number((error as { status: unknown }).status);
+    if (status === 429) {
+      return { code: 'RATE_LIMIT_EXCEEDED', status: 429, ttsFeedbackPl: RATE_LIMIT_FEEDBACK_PL, isTimeout: false, isAborted: false, technicalMessage: 'Too Many Requests (429)' };
+    }
+    if (status === 502 || status === 503) {
+      return { code: 'SERVER_OVERLOAD', status, ttsFeedbackPl: TTS_MESSAGES.SERVER_OVERLOAD, isTimeout: false, isAborted: false, technicalMessage: `Server unavailable (${status})` };
+    }
   }
 
-  return {
-    code: 'GENERIC_ERROR',
-    status: 500,
-    ttsFeedbackPl: TTS_MESSAGES.GENERIC_ERROR,
-    isTimeout: false,
-    isAborted: false,
-    technicalMessage: message,
-  };
+  // 4. Brak połączenia sieciowego lub zerwanie gniazda
+  const msg = error instanceof Error ? error.message : String(error);
+  const isNetFail = ['Network request failed', 'Failed to fetch', 'fetch failed', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ERR_INTERNET_DISCONNECTED', 'SocketException', 'NetworkError'].some((p) => msg.includes(p));
+  if (isNetFail) {
+    return { code: 'NETWORK_DISCONNECTED', status: 0, ttsFeedbackPl: NETWORK_DISCONNECTED_FEEDBACK_PL, isTimeout: false, isAborted: false, technicalMessage: msg };
+  }
+
+  // 5. Fallback Fail-Safe (Zero-Silence)
+  return { code: 'GENERIC_ERROR', status: 500, ttsFeedbackPl: TTS_MESSAGES.GENERIC_ERROR, isTimeout: false, isAborted: false, technicalMessage: msg };
 }
