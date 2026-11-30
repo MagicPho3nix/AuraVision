@@ -1,0 +1,58 @@
+# ==============================================================================
+# AuraVision AI Gateway - Produkcyjny wieloetapowy obraz kontenera Docker
+# Standard: Python 3.12-slim, użytkownik nieuprzywilejowany (non-root), Zero-Disk
+# ==============================================================================
+
+# ETAP 1: Budowa środowiska i instalacja zależności
+FROM python:3.12-slim AS builder
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+
+# ETAP 2: Czysty obraz wykonawczy (Runtime)
+FROM python:3.12-slim AS runner
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PORT=8000
+
+# Utworzenie dedykowanego użytkownika systemowego bez uprawnień roota (UID/GID 10001)
+RUN groupadd -g 10001 auravision && \
+    useradd -u 10001 -g auravision -s /bin/bash -m -d /home/auravision auravision
+
+WORKDIR /app
+
+# Kopiowanie przygotowanego wirtualnego środowiska z etapu budowy
+COPY --from=builder --chown=auravision:auravision /opt/venv /opt/venv
+
+# Kopiowanie kodu aplikacji backendowej
+COPY --chown=auravision:auravision . /app
+
+# Przełączenie na użytkownika nieuprzywilejowanego
+USER auravision
+
+# Deklaracja portu nasłuchu bramki API
+EXPOSE 8000
+
+# Weryfikacja stanu zdrowia serwera (Healthcheck bez zewnętrznych narzędzi)
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').getcode() == 200 else 1)"
+
+# Uruchomienie produkcyjnego serwera Uvicorn z obsługą proxy i nagłówków telemetrycznych
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers", "--forwarded-allow-ips", "*"]
