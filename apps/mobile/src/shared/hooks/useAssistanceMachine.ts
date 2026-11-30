@@ -96,8 +96,7 @@ export function useAssistanceMachine() {
     try {
       let captureResult = await captureFrame({ mode: modeRef.current });
 
-      // Jeśli kadr jest zbyt ciemny (zarówno dla tekstu, jak i przestrzeni),
-      // wykonaj automatyczną próbę ratunkową z doświetleniem latarką LED
+      // Próba ratunkowa z doświetleniem latarką w przypadku niedoświetlenia sceny
       if (!captureResult.success && captureResult.error.code === 'LOW_LIGHT') {
         captureResult = await captureFrame({ mode: modeRef.current, forceTorch: true });
       }

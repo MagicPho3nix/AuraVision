@@ -29,7 +29,9 @@ export class LuminanceFilterService {
       const stepY = Math.max(1, Math.floor(height / LuminanceFilterService.SAMPLES_PER_AXIS));
 
       let sumLuminance = 0;
+      let sumLuminanceSq = 0;
       let samplesCount = 0;
+      let skinScatterCount = 0;
 
       for (let yIndex = 0; yIndex < LuminanceFilterService.SAMPLES_PER_AXIS; yIndex++) {
         const y = Math.min(height - 1, yIndex * stepY);
@@ -44,18 +46,29 @@ export class LuminanceFilterService {
           const b = data[pixelOffset + 2] ?? 0;
 
           // Luminancja względna ITU-R BT.601
-          const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
           sumLuminance += luminance;
+          sumLuminanceSq += luminance * luminance;
           samplesCount++;
+
+          // Detekcja rozproszenia światła diody LED w tkance palca przy zasłoniętym obiektywie
+          if (r > 90 && r > 2.0 * g && r > 2.0 * b) {
+            skinScatterCount++;
+          }
         }
       }
 
-      const avgRawLuminance = samplesCount > 0 ? sumLuminance / samplesCount : 0;
-      const normalizedLuminance = avgRawLuminance / 255.0;
-      const isLowLight = normalizedLuminance < SYSTEM_CONSTANTS.MIN_LUMINANCE_THRESHOLD;
+      const meanLuminance = samplesCount > 0 ? sumLuminance / samplesCount : 0;
+      const variance = samplesCount > 0 ? sumLuminanceSq / samplesCount - meanLuminance * meanLuminance : 0;
+      const stdDev = Math.sqrt(Math.max(0, variance));
+
+      const isTooDark = meanLuminance < SYSTEM_CONSTANTS.MIN_LUMINANCE_THRESHOLD;
+      const isSkinOccluded = samplesCount > 0 && skinScatterCount / samplesCount > 0.65;
+      const isFlatOccluded = meanLuminance < 0.25 && stdDev < 0.025;
+      const isLowLight = isTooDark || isSkinOccluded || isFlatOccluded;
 
       return {
-        averageLuminance: Number(normalizedLuminance.toFixed(4)),
+        averageLuminance: Number(meanLuminance.toFixed(4)),
         isLowLight,
         samplesCount,
       };
