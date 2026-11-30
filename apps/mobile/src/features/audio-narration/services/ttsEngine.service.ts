@@ -4,7 +4,8 @@ import { DEFAULT_TTS_CONFIG, TTS_MESSAGES } from '../constants/ttsMessages';
 import { ITtsEngine, TtsEngineOptions } from '../types';
 
 /**
- * Silnik syntezy mowy (TTS) z obsługą przerywania i bufora powtórzeń
+ * Silnik syntezy mowy (TTS) z obsługą przerywania i bufora powtórzeń.
+ * Logika bufora wybudzania słuchawek Bluetooth przygotowana przy wsparciu Gemini 3.8 Flash.
  */
 export class TtsEngineService implements ITtsEngine {
   private lastSpokenText: string | null = null;

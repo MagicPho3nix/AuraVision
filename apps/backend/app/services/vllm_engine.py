@@ -15,7 +15,9 @@ WARNING_KEYWORDS = ("uwaga", "stopień", "krawędź", "próg", "przeszkod", "nie
 
 
 def clean_truncated_narration(text: str) -> str:
-    """Obcina uciętą końcówkę wypowiedzi do ostatniej pełnej kropki lub znaku zapytania."""
+    """Obcina uciętą końcówkę wypowiedzi do ostatniej pełnej kropki lub znaku zapytania.
+    Funkcja pomocnicza opracowana przy wsparciu Gemini 3.8 Flash.
+    """
     trimmed = text.strip()
     if not trimmed:
         return trimmed

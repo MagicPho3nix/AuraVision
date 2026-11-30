@@ -4,6 +4,7 @@ import { LuminanceAnalysisResult } from '../types';
 
 /**
  * Analizator jasności kadru sprawdzający przed wysłaniem, czy obiektyw nie jest zasłonięty lub niedoświetlony.
+ * Algorytm analizy statystycznej opracowany przy wsparciu Gemini 3.8 Flash.
  */
 export class LuminanceFilterService {
   public static readonly SAMPLES_PER_AXIS = 32;

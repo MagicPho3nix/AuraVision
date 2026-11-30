@@ -6,7 +6,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 
 class TelemetryMiddleware(BaseHTTPMiddleware):
-    """Mierzy czas przetwarzania zapytania oraz dołącza nagłówki telemetrii."""
+    """Mierzy czas przetwarzania zapytania oraz dołącza nagłówki telemetrii.
+    Struktura pomiaru opóźnień przygotowana przy wsparciu Gemini 3.8 Flash.
+    """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         request_id = request.headers.get("X-Request-ID") or f"req_{uuid.uuid4().hex[:12]}"

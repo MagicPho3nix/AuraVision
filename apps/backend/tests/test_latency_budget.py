@@ -1,4 +1,6 @@
-"""Testy jednostkowe budżetu opóźnień i parametrów dekodowania tokenów."""
+"""Testy jednostkowe budżetu opóźnień i parametrów dekodowania tokenów.
+Scenariusze testowe opracowane przy wsparciu Gemini 3.8 Flash.
+"""
 
 from fastapi.testclient import TestClient
 from app.core.config import settings

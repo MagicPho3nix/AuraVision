@@ -20,7 +20,9 @@ MOCK_NARRATIONS: dict[OperationalMode, str] = {
 
 
 class MockVisionProvider:
-    """Dostawca syntetycznej audiodeskrypcji do testów deweloperskich."""
+    """Dostawca syntetycznej audiodeskrypcji do testów deweloperskich.
+    Moduł mocka przygotowany przy wsparciu Gemini 3.8 Flash.
+    """
 
     @staticmethod
     async def generate_description(
